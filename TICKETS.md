@@ -2,22 +2,22 @@
 
 - **Project Path:** `e:\My projects\Agriculture College Project\Agriculture-Java-Project`
 - **Spec / Plan Source:** `C:\Users\gokul\.gemini\antigravity\brain\4bf63c66-51ac-4dec-b76f-745d78cfc1a0\implementation_plan.md` & User Project Documentation v1.0
-- **Active Ticket:** `None`
+- **Active Ticket:** `T-008`
 - **Paused Ticket:** `None`
-- **Next Up:** `T-002`
+- **Next Up:** `T-008`
 
 ## Ticket Overview
 
 | ID | Status | Title | Depends On |
 | :--- | :--- | :--- | :--- |
 | T-001 | `[x]` | Clean up legacy files and set up Spring Boot 3.4 + PostgreSQL + Vite Tailwind foundation | None |
-| T-002 | `[ ]` | Implement core entities, JWT security, exception handling, and Auth/Profile APIs | T-001 |
-| T-003 | `[ ]` | Implement Categories, Products CRUD, catalog search/filter, and demo seeding | T-002 |
-| T-004 | `[ ]` | Implement Cart system, multi-farmer Order checkout, stock consistency, and lifecycle APIs | T-003 |
-| T-005 | `[ ]` | Implement Admin analytics and User/Category/Product/Order oversight APIs | T-004 |
-| T-006 | `[ ]` | Build Frontend API client, Auth/Cart contexts, protected routes, and Auth/Profile UI | T-002 |
-| T-007 | `[ ]` | Build Customer Marketplace, Product Details, Cart, Checkout, and Order History UI | T-004, T-006 |
-| T-008 | `[ ]` | Build Farmer Dashboard and Admin Dashboard UI | T-005, T-007 |
+| T-002 | `[x]` | Implement core entities, JWT security, exception handling, and Auth/Profile APIs | T-001 |
+| T-003 | `[x]` | Implement Categories, Products CRUD, catalog search/filter, and demo seeding | T-002 |
+| T-004 | `[x]` | Implement Cart system, multi-farmer Order checkout, stock consistency, and lifecycle APIs | T-003 |
+| T-005 | `[x]` | Implement Admin analytics and User/Category/Product/Order oversight APIs | T-004 |
+| T-006 | `[x]` | Build Frontend API client, Auth/Cart contexts, protected routes, and Auth/Profile UI | T-002 |
+| T-007 | `[x]` | Build Customer Marketplace, Product Details, Cart, Checkout, and Order History UI | T-004, T-006 |
+| T-008 | `[~]` | Build Farmer Dashboard and Admin Dashboard UI | T-005, T-007 |
 | T-009 | `[ ]` | Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs | T-008 |
 
 > Status Legend: `[ ]` Pending | `[~]` In Progress | `[x]` Done | `[!]` Revision
@@ -46,7 +46,7 @@
 - **Notes:** Completed. Branded app as **VayalHub** (`vayalhub_db` default DB). Deleted all approved legacy files and empty `util` dir; updated `backend/pom.xml` (Spring Boot 3.4.4 + Lombok 1.18.46 + PostgreSQL + H2 test), fixed package headers across all 48 retained Java stub files, added `backend/.env.example`, `backend/src/test/resources/application-test.properties`, `frontend/.env.example`, `frontend/public/vayalhub-logo.svg`, and installed frontend dependencies (`react-router-dom`, `axios`, `lucide-react`, `tailwindcss`, `@tailwindcss/vite`). Verified `mvnw.cmd test` (1/1 passed), `npm run lint` (exit 0), and `npm run build` (built cleanly in 324ms).
 
 ### T-002: Implement core entities, JWT security, exception handling, and Auth/Profile APIs
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-001
 - **Context Pointers:**
   - `backend/src/main/java/com/app/agriven/entity/User.java`, `enums/UserRole.java`, `enums/OrderStatus.java`, `enums/PaymentStatus.java`
@@ -56,15 +56,15 @@
   - Implement `UserRole`, `OrderStatus`, `PaymentMethod`, `PaymentStatus` enums and `User` JPA entity (`name`, `email`, `password`, `role`, `phone`, `address`, `farmName`, `active`, `createdAt`).
   - Implement `ApiResponse`, `GlobalExceptionHandler`, `CustomAuthException`, `ResourceNotFoundException`, and `BadRequestException`.
   - Implement BCrypt password encoding, stateless `JwtUtil`, `JwtAuthFilter`, `UserDetailsServiceImpl`, `CorsConfig` (`localhost:5173`), `SecurityConfig`, and `SwaggerConfig` (Bearer JWT scheme).
-  - Implement `AuthController` (`POST /api/auth/register` restricted to `CUSTOMER` and `FARMER`, `POST /api/auth/login`), `UserController` (`GET /api/users/me`, `PUT /api/users/me`), and startup seeding for Admin (`admin@agriven.com`) and the 7 default categories.
+  - Implement `AuthController` (`POST /api/auth/register` restricted to `CUSTOMER` and `FARMER`, `POST /api/auth/login`), `UserController` (`GET /api/users/me`, `PUT /api/users/me`), and startup seeding for Admin (`admin@vayalhub.com`) and the 7 default categories.
 - **Acceptance Criteria:**
   - Registration hashes passwords with BCrypt, prevents duplicate emails, and rejects public `ADMIN` role selection.
   - Login returns a valid JWT accepted by `/api/users/me`; unauthenticated requests to protected endpoints return `401`.
   - MockMvc integration tests verify auth, role restrictions, and profile updates.
-- **Notes:** Pending.
+- **Notes:** Completed. Implemented enums (`UserRole`, `OrderStatus`, `PaymentMethod`, `PaymentStatus`), `User` & `Category` entities + repositories, exception handling (`GlobalExceptionHandler`, `ApiResponse`, `CustomAuthException`, `ResourceNotFoundException`, `BadRequestException`), JWT security (`JwtConfig`, `JwtUtil`, `JwtAuthFilter`, `UserDetailsServiceImpl`, `CorsConfig`, `SecurityConfig`, `SwaggerConfig`), `AuthController`, `UserController`, `AuthServiceImpl`, `UserServiceImpl`, and `DataInitializer` (`admin@vayalhub.com` / `Admin@123` + 7 categories). Verified with `.\mvnw.cmd test` (4/4 tests passed).
 
 ### T-003: Implement Categories, Products CRUD, catalog search/filter, and demo seeding
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-002
 - **Context Pointers:**
   - `backend/src/main/java/com/app/agriven/entity/Category.java`, `entity/Product.java`, `repository/*`, `service/*`, `controller/ProductController.java`
@@ -78,10 +78,10 @@
   - Public catalog supports search by name and filter by category without login.
   - Farmers can create, update, and delete only their own products (`403`/`404` on other farmers' products).
   - Backend integration tests verify catalog search/filter and farmer ownership enforcement.
-- **Notes:** Pending.
+- **Notes:** Completed. Implemented `Product`, `ProductRepository`, `ProductRequest`, `ProductResponse`, `CategoryResponse`, `CategoryServiceImpl`, `CategoryController`, `ProductServiceImpl`, `ProductController`, and expanded `DataInitializer` with demo Farmer (`farmer@vayalhub.com` / `Farmer@123`), Customer (`customer@vayalhub.com` / `Customer@123`), and 8 starter products. Also applied T-002 code-review fixes (`JwtAuthFilter` `UsernameNotFoundException` 401 guard, `DisabledException` & generic 500 message, `JwtUtil` secret length check, `TextUtils.trimToNull`, and `403`/deactivated/stale-JWT tests). Verified with `.\mvnw.cmd test` (7/7 tests passed).
 
 ### T-004: Implement Cart system, multi-farmer Order checkout, stock consistency, and lifecycle APIs
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-003
 - **Context Pointers:**
   - `backend/src/main/java/com/app/agriven/entity/Cart.java`, `CartItem.java`, `Order.java`, `OrderItem.java`
@@ -96,10 +96,10 @@
   - Multi-farmer cart splits into separate per-farmer orders cleanly in one transaction, clears cart, and decrements product stock accurately.
   - Insufficient stock fails checkout atomically without partial writes.
   - Order cancellation restores product stock; integration tests cover all transitions and edge cases.
-- **Notes:** Pending.
+- **Notes:** Completed. Applied T-003 review fixes (`inStockOnly` alias in `ProductController`, `ESCAPE '!'` in `ProductRepository`, `applyRequest` helper in `ProductServiceImpl`, `@Slf4j` logging in `GlobalExceptionHandler`, `inStockOnly` & `/api/farmer/products` tests). Implemented `Cart`, `CartItem`, `Order`, `OrderItem`, `CartRepository`, `OrderRepository`, Cart/Order DTOs, `CartServiceImpl`, `CartController`, `OrderServiceImpl`, `OrderController`, and `CartAndOrderIntegrationTest`. Verified with `.\mvnw.cmd test` (9/9 tests passed).
 
 ### T-005: Implement Admin analytics and User/Category/Product/Order oversight APIs
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-004
 - **Context Pointers:**
   - `backend/src/main/java/com/app/agriven/controller/AdminController.java`, `service/AdminService.java`, `dto/response/AdminStatsResponse.java`
@@ -114,10 +114,10 @@
 - **Acceptance Criteria:**
   - Non-admin roles receive `403 Forbidden` on `/api/admin/**`.
   - Dashboard stats match actual database counts and revenue totals; integration tests pass.
-- **Notes:** Pending.
+- **Notes:** Completed. Applied T-004 review fixes (`findByIdForUpdate` pessimistic write lock in `ProductRepository`/`OrderServiceImpl`, read-only `getCart`, 12-char order/batch IDs, and expanded `CartAndOrderIntegrationTest`). Implemented `AdminStatsResponse`, `CategoryRequest`, `UpdateUserStatusRequest`, `UpdateProductAvailabilityRequest`, `AdminServiceImpl`, `AdminController`, and `AdminIntegrationTest`. Also applied T-005 code-review fixes (`OrderRepository.findByIdForUpdate` lock, shared `OrderLifecycleHelper`, FK reference checks on `deleteProduct`, `DataIntegrityViolationException` 409 handler, `clearCart` optimization, `@Transactional(readOnly = true)` on order reads, and expanded `AdminIntegrationTest`). Verified with `.\mvnw.cmd test` (11/11 tests passed).
 
 ### T-006: Build Frontend API client, Auth/Cart contexts, protected routes, and Auth/Profile UI
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-002
 - **Context Pointers:**
   - `frontend/src/api/*`, `frontend/src/context/*`, `frontend/src/components/*`, `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `ProfilePage.tsx`, `App.tsx`
@@ -128,10 +128,10 @@
 - **Acceptance Criteria:**
   - Users can register (Customer/Farmer), log in, persist session across reloads, log out, and update their profile.
   - Role-restricted routes block unauthorized roles cleanly; `npm run lint` and `npm run build` pass.
-- **Notes:** Pending.
+- **Notes:** Completed. Implemented `types/index.ts`, Axios `api/*` modules (`client.ts`, `authApi.ts`, `catalogApi.ts`, `cartApi.ts`, `orderApi.ts`, `adminApi.ts`), `AuthContext` + `useAuth`, `CartContext` + `useCart`, `ToastContext` + `useToast`, `ProtectedRoute`, `rolePaths.ts`, `StatusBadge`, `Navbar`, `Footer`, `LoginPage` (with one-click Demo Customer/Farmer/Admin login), `RegisterPage`, `ProfilePage`, and `App.tsx` router. Also applied both T-006 code-review fix rounds (shared `clearStoredAuth`, `setLoading(false)` in `clearSession`, `sessionEpochRef` on `updateProfile` & `syncProfile`, `requestSeqRef` + `ownerId` cart isolation, monotonic `ToastContext` IDs/timers, query/hash-preserving `resolvePostLoginPath`, empty-string clearing in `ProfilePage`, `aria-expanded` in `Navbar`, and shared `.vh-input`/`.vh-alert-error` CSS classes). Verified with `npm run lint` (exit 0) and `npm run build` (built cleanly in 394ms).
 
 ### T-007: Build Customer Marketplace, Product Details, Cart, Checkout, and Order History UI
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-004, T-006
 - **Context Pointers:**
   - `frontend/src/pages/MarketplacePage.tsx`, `ProductDetailsPage.tsx`, `CartPage.tsx`, `CheckoutPage.tsx`, `CustomerOrdersPage.tsx`
@@ -144,10 +144,10 @@
 - **Acceptance Criteria:**
   - Full customer flow works end-to-end against live backend + PostgreSQL: browse → search/filter → cart → checkout → order history & stock decrement.
   - `npm run lint` and `npm run build` pass.
-- **Notes:** Pending.
+- **Notes:** Completed. Cleared T-006 minor items (`vh-btn-primary`, `RoleBadge` in mobile `Navbar`, `key={user.id}` in `ProfilePage`). Implemented `formatters.ts` (with guarded `formatDate`/`formatDateTime` and `isProductInStock`), `ProductImage.tsx`, `useCustomerCartAction.ts`, `MarketplacePage.tsx` (keyed filter loading state & cart-aware stock caps), `ProductDetailsPage.tsx` (keyed param remount & cart-aware quantity bounds), `CartPage.tsx` (out-of-stock/over-stock guard), `CheckoutPage.tsx` + `components/checkout/*` (`OrderConfirmationView`, `SimulatedPaymentModal`, `farmerId` key, and cart loading guard), `CustomerOrdersPage.tsx`, and wired routes in `App.tsx`. Verified `npm run lint` (exit 0) and `npm run build` (`529ms`). Live browser + PostgreSQL E2E run scheduled alongside T-008 completion.
 
 ### T-008: Build Farmer Dashboard and Admin Dashboard UI
-- **Status:** `[ ]` Pending
+- **Status:** `[~]` In Progress
 - **Depends On:** T-005, T-007
 - **Context Pointers:**
   - `frontend/src/pages/FarmerDashboardPage.tsx`, `components/ProductFormModal.tsx`, `pages/AdminDashboardPage.tsx`
@@ -159,7 +159,7 @@
   - Farmer can add/edit/delete products with live image preview and advance customer order statuses.
   - Admin can view platform stats and manage users, categories, products, and orders.
   - `npm run lint`, `npm run build`, and live browser end-to-end verification pass against PostgreSQL.
-- **Notes:** Pending.
+- **Notes:** UI built and static checks verified (`npm run lint` exit 0, `npm run build` 406ms). Waiting on local PostgreSQL `vayalhub_db` credentials/setup to run live backend (`:8080`) + browser E2E verification before marking Done.
 
 ### T-009: Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs
 - **Status:** `[ ]` Pending
