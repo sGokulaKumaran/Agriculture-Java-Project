@@ -1,0 +1,6 @@
+package com.app.agriven.exception;
+
+public class CustomAuthException extends RuntimeException {
+
+}
+
