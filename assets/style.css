@@ -1,0 +1,128 @@
+:root {
+  --bg: #fdfcf8;
+  --fg: #1c1b18;
+  --muted: #6b665c;
+  --accent: #2d5a27;
+  --accent-soft: #eef5ec;
+  --border: #e2ddd3;
+  --card: #ffffff;
+  --correct: #1e6b34;
+  --wrong: #9e2a2b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 0.35rem 0 0.5rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin-top: 2.2rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: #f3f0e8;
+  padding: 0.12em 0.35em;
+  border-radius: 3px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.2rem 1.4rem;
+  margin: 1.2rem 0;
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.9rem;
+  margin: 1rem 0;
+}
+
+.flow-box {
+  background: var(--accent-soft);
+  border: 1px solid #c8dcc4;
+  color: var(--accent);
+  padding: 0.45rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.quiz-q {
+  margin-bottom: 1.4rem;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.quiz-btn {
+  text-align: left;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.92rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.quiz-btn:hover { border-color: var(--accent); }
+.quiz-btn.correct { background: #e8f5ec; border-color: var(--correct); color: var(--correct); font-weight: 600; }
+.quiz-btn.wrong { background: #fbeaea; border-color: var(--wrong); color: var(--wrong); }
+
+.feedback {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.88rem;
+  margin-top: 0.45rem;
+  min-height: 1.2em;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
+  color: var(--muted);
+}

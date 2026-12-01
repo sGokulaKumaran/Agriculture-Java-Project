@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 2: Every Folder in Agriven Explained</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Lesson 0002 · Agriven College Project</div>
+    <h1>Every Folder in <code>com.app.agriven</code></h1>
+    <p>What each package does, why it's separated, and how to explain it in a viva.</p>
+  </header>
+
+  <section>
+    <h2>1. The 10 Packages + Entry Point</h2>
+    <div class="card">
+      <ul>
+        <li><strong><code>config/</code></strong> — Configuration classes that run at startup (e.g., <code>SecurityConfig</code>, <code>CorsConfig</code>, <code>SwaggerConfig</code>).</li>
+        <li><strong><code>controller/</code></strong> — The front door for HTTP requests (<code>AuthController</code>, <code>ProductController</code>, <code>CartController</code>, <code>OrderController</code>).</li>
+        <li><strong><code>dto/</code></strong> — <em>Data Transfer Objects</em> (<code>request/</code> and <code>response/</code>). They define what JSON the client sends and receives, keeping database entities hidden.</li>
+        <li><strong><code>entity/</code></strong> — Java classes that map directly to MySQL tables (<code>User</code>, <code>Product</code>, <code>Category</code>, <code>Cart</code>, <code>Order</code>).</li>
+        <li><strong><code>enums/</code></strong> — Fixed constant values so you don't use error-prone strings (<code>OrderStatus</code>, <code>PaymentStatus</code>, <code>UserRole</code>).</li>
+        <li><strong><code>exception/</code></strong> — Custom exceptions and <code>GlobalExceptionHandler</code> to return clean error responses instead of ugly stack traces.</li>
+        <li><strong><code>repository/</code></strong> — Interfaces extending <code>JpaRepository</code> to read/write MySQL data without writing boilerplate SQL.</li>
+        <li><strong><code>security/</code></strong> — JWT authentication mechanics: <code>JwtUtil</code> (creates/validates tokens), <code>JwtAuthFilter</code> (checks every request), and <code>UserDetailsServiceImpl</code>.</li>
+        <li><strong><code>service/</code></strong> — Business logic (interfaces in <code>service/</code>, implementations in <code>service/impl/</code>).</li>
+        <li><strong><code>util/</code></strong> — Shared helper utilities like <code>EmailUtil</code> and <code>FileUploadUtil</code>.</li>
+        <li><strong><code>AgrivenApplication.java</code></strong> — The <code>main()</code> method with <code>@SpringBootApplication</code> that boots the entire app.</li>
+      </ul>
+    </div>
+    <p>Bookmark the <a href="../reference/package-structure.html">Package Structure Cheat Sheet</a> for quick viva revision.</p>
+  </section>
+
+  <section>
+    <h2>2. Quick Viva Recall Check</h2>
+
+    <div class="quiz-q" data-answer="0">
+      <strong>Q1. Where do you put fixed constants like <code>PENDING</code> or <code>PAID</code>?</strong>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="check(this, 0)">Inside the enums package</button>
+        <button class="quiz-btn" onclick="check(this, 1)">Inside the util package</button>
+        <button class="quiz-btn" onclick="check(this, 2)">Inside the config package</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <strong>Q2. Which package handles catching errors globally for all APIs?</strong>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="check(this, 0)">The security package</button>
+        <button class="quiz-btn" onclick="check(this, 1)">The repository package</button>
+        <button class="quiz-btn" onclick="check(this, 2)">The exception package</button>
+      </div>
+      <div class="feedback"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      <strong>Previous:</strong> <a href="0001-agriven-architecture-overview.html">Lesson 1: Architecture Overview</a> ·
+      <strong>Reference:</strong> <a href="../reference/package-structure.html">Package Cheat Sheet</a>
+    </p>
+    <p><strong>Primary Source:</strong> <a href="https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html" target="_blank" rel="noopener">Spring Boot: Structuring Your Code</a></p>
+    <p>Want to dive into any specific folder (like <code>security/</code> or <code>entity/</code>) next? Just ask!</p>
+  </footer>
+
+  <script>
+    function check(btn, idx) {
+      const q = btn.closest('.quiz-q');
+      const ans = Number(q.dataset.answer);
+      const fb = q.querySelector('.feedback');
+      q.querySelectorAll('.quiz-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (idx === ans) {
+        btn.classList.add('correct');
+        fb.textContent = 'Correct! Crisp and accurate.';
+      } else {
+        btn.classList.add('wrong');
+        fb.textContent = 'Not quite — try another option.';
+      }
+    }
+  </script>
+</body>
+</html>

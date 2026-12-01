@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference: Agriven Package Structure</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Reference · Agriven</div>
+    <h1>Package Structure Cheat Sheet</h1>
+    <p>Quick-reference guide to every package under <code>src/main/java/com/app/agriven</code>.</p>
+  </header>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:0.4rem 0.6rem;">Package / File</th>
+          <th style="text-align:left; padding:0.4rem 0.6rem;">Purpose</th>
+          <th style="text-align:left; padding:0.4rem 0.6rem;">Examples in Agriven</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>config</code></td><td>App-wide setup &amp; beans (CORS, JWT, Security, Swagger)</td><td><code>SecurityConfig</code>, <code>CorsConfig</code></td></tr>
+        <tr><td><code>controller</code></td><td>HTTP endpoints (REST APIs)</td><td><code>AuthController</code>, <code>ProductController</code></td></tr>
+        <tr><td><code>dto</code></td><td>Data Transfer Objects for API requests &amp; responses</td><td><code>LoginRequest</code>, <code>ProductResponse</code></td></tr>
+        <tr><td><code>entity</code></td><td>JPA classes mapped to MySQL tables</td><td><code>User</code>, <code>Product</code>, <code>Order</code></td></tr>
+        <tr><td><code>enums</code></td><td>Fixed sets of constants</td><td><code>OrderStatus</code>, <code>PaymentStatus</code>, <code>UserRole</code></td></tr>
+        <tr><td><code>exception</code></td><td>Custom errors &amp; global error handling</td><td><code>GlobalExceptionHandler</code>, <code>ResourceNotFoundException</code></td></tr>
+        <tr><td><code>repository</code></td><td>Spring Data JPA interfaces for DB queries</td><td><code>UserRepository</code>, <code>ProductRepository</code></td></tr>
+        <tr><td><code>security</code></td><td>JWT filter, token utilities &amp; user loading</td><td><code>JwtAuthFilter</code>, <code>JwtUtil</code></td></tr>
+        <tr><td><code>service</code></td><td>Business logic interfaces &amp; implementations</td><td><code>OrderService</code>, <code>OrderServiceImpl</code></td></tr>
+        <tr><td><code>util</code></td><td>Reusable helper classes</td><td><code>EmailUtil</code>, <code>FileUploadUtil</code></td></tr>
+        <tr><td><code>AgrivenApplication.java</code></td><td>Main entry point (<code>@SpringBootApplication</code>)</td><td><code>main(String[] args)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p><a href="../lessons/0002-package-structure-explained.html">← Back to Lesson 2</a></p>
+  </footer>
+</body>
+</html>
