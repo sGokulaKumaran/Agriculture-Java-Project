@@ -9,21 +9,16 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { adminApi, catalogApi, extractErrorMessage } from '../api'
 import { AdminCategoriesTab } from '../components/admin/AdminCategoriesTab'
+import { OrderItemsList } from '../components/OrderItemsList'
 import { ProductImage } from '../components/ProductImage'
 import { OrderStatusBadge, PaymentStatusBadge, RoleBadge } from '../components/StatusBadge'
 import { useToast } from '../context/useToast'
 import type { AdminStats, Category, Order, OrderStatus, Product, User } from '../types'
 import { formatDateTime, formatINR } from '../utils/formatters'
+import { ORDER_NEXT_STATUSES } from '../utils/orderTransitions'
 
 type AdminTab = 'users' | 'categories' | 'products' | 'orders'
-
-const NEXT_STATUS_OPTIONS: Record<OrderStatus, OrderStatus[]> = {
-  PLACED: ['CONFIRMED', 'CANCELLED'],
-  CONFIRMED: ['SHIPPED', 'CANCELLED'],
-  SHIPPED: ['DELIVERED'],
-  DELIVERED: [],
-  CANCELLED: [],
-}
+type AdminBusyTarget = { kind: 'user' | 'product' | 'delete-product' | 'order'; id: number } | null
 
 export function AdminDashboardPage() {
   const { showToast } = useToast()
@@ -37,7 +32,7 @@ export function AdminDashboardPage() {
   const [orderFilter, setOrderFilter] = useState<OrderStatus | 'ALL'>('ALL')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [busyKey, setBusyKey] = useState<string | null>(null)
+  const [busyTarget, setBusyTarget] = useState<AdminBusyTarget>(null)
 
   const refreshStats = useCallback(async () => {
     try {
@@ -78,7 +73,7 @@ export function AdminDashboardPage() {
   }, [])
 
   const handleToggleUser = async (targetUser: User) => {
-    setBusyKey(`user-${targetUser.id}`)
+    setBusyTarget({ kind: 'user', id: targetUser.id })
     try {
       const updated = await adminApi.updateUserStatus(targetUser.id, !targetUser.active)
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)))
@@ -86,12 +81,12 @@ export function AdminDashboardPage() {
     } catch (err) {
       showToast(extractErrorMessage(err, 'Could not update user status'), 'error')
     } finally {
-      setBusyKey(null)
+      setBusyTarget(null)
     }
   }
 
   const handleToggleProduct = async (product: Product) => {
-    setBusyKey(`prod-${product.id}`)
+    setBusyTarget({ kind: 'product', id: product.id })
     try {
       const updated = await adminApi.updateProductAvailability(product.id, !product.available)
       setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
@@ -99,12 +94,15 @@ export function AdminDashboardPage() {
     } catch (err) {
       showToast(extractErrorMessage(err, 'Could not update product availability'), 'error')
     } finally {
-      setBusyKey(null)
+      setBusyTarget(null)
     }
   }
 
   const handleDeleteProduct = async (product: Product) => {
-    setBusyKey(`del-prod-${product.id}`)
+    if (!window.confirm(`Delete product "${product.name}"?`)) {
+      return
+    }
+    setBusyTarget({ kind: 'delete-product', id: product.id })
     try {
       await adminApi.deleteProduct(product.id)
       setProducts((prev) => prev.filter((p) => p.id !== product.id))
@@ -113,24 +111,28 @@ export function AdminDashboardPage() {
     } catch (err) {
       showToast(extractErrorMessage(err, 'Could not delete product'), 'error')
     } finally {
-      setBusyKey(null)
+      setBusyTarget(null)
     }
   }
 
   const handleOrderStatus = async (order: Order, nextStatus: OrderStatus) => {
-    setBusyKey(`order-${order.id}`)
+    setBusyTarget({ kind: 'order', id: order.id })
     try {
       const updated = await adminApi.updateOrderStatus(order.id, nextStatus)
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
-      await refreshStats()
-      if (nextStatus === 'CANCELLED') {
-        setProducts(await adminApi.getProducts())
-      }
       showToast(`Order ${order.orderNumber} updated to ${nextStatus}`, 'success')
+      try {
+        await refreshStats()
+        if (nextStatus === 'CANCELLED') {
+          setProducts(await adminApi.getProducts())
+        }
+      } catch {
+        // Non-fatal: order status was updated on the server
+      }
     } catch (err) {
       showToast(extractErrorMessage(err, 'Could not update order status'), 'error')
     } finally {
-      setBusyKey(null)
+      setBusyTarget(null)
     }
   }
 
@@ -277,7 +279,7 @@ export function AdminDashboardPage() {
                     ) : (
                       <button
                         type="button"
-                        disabled={busyKey === `user-${u.id}`}
+                        disabled={busyTarget?.kind === 'user' && busyTarget.id === u.id}
                         onClick={() => void handleToggleUser(u)}
                         className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-60 ${
                           u.active
@@ -285,7 +287,11 @@ export function AdminDashboardPage() {
                             : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
                         }`}
                       >
-                        {busyKey === `user-${u.id}` ? 'Updating...' : u.active ? 'Disable' : 'Activate'}
+                        {busyTarget?.kind === 'user' && busyTarget.id === u.id
+                          ? 'Updating...'
+                          : u.active
+                            ? 'Disable'
+                            : 'Activate'}
                       </button>
                     )}
                   </td>
@@ -298,7 +304,11 @@ export function AdminDashboardPage() {
 
       {/* Categories Tab */}
       {tab === 'categories' && (
-        <AdminCategoriesTab categories={categories} onCategoriesChange={setCategories} />
+        <AdminCategoriesTab
+          categories={categories}
+          onCategoriesChange={setCategories}
+          onCategoryUpdated={async () => setProducts(await adminApi.getProducts())}
+        />
       )}
 
       {/* Products Tab */}
@@ -347,15 +357,23 @@ export function AdminDashboardPage() {
                     <div className="inline-flex items-center gap-2">
                       <button
                         type="button"
-                        disabled={busyKey === `prod-${p.id}`}
+                        disabled={
+                          (busyTarget?.kind === 'product' && busyTarget.id === p.id) ||
+                          (!p.available && p.availableQuantity <= 0)
+                        }
+                        title={
+                          !p.available && p.availableQuantity <= 0
+                            ? 'Out-of-stock products cannot be made visible'
+                            : undefined
+                        }
                         onClick={() => void handleToggleProduct(p)}
-                        className="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-60"
+                        className="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {p.available ? 'Hide' : 'Enable'}
                       </button>
                       <button
                         type="button"
-                        disabled={busyKey === `del-prod-${p.id}`}
+                        disabled={busyTarget?.kind === 'delete-product' && busyTarget.id === p.id}
                         onClick={() => void handleDeleteProduct(p)}
                         className="rounded-lg border border-red-200 p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-60"
                         aria-label={`Delete ${p.name}`}
@@ -398,7 +416,7 @@ export function AdminDashboardPage() {
           ) : (
             <div className="space-y-3">
               {filteredOrders.map((order) => {
-                const nextOptions = NEXT_STATUS_OPTIONS[order.status]
+                const nextOptions = ORDER_NEXT_STATUSES[order.status]
                 return (
                   <article key={order.id} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
                     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -409,9 +427,13 @@ export function AdminDashboardPage() {
                           <PaymentStatusBadge status={order.paymentStatus} />
                         </div>
                         <p className="mt-1 text-xs text-stone-500">
-                          {formatDateTime(order.createdAt)} · Buyer: <strong className="text-stone-800">{order.customerName}</strong> → Farm:{' '}
+                          {formatDateTime(order.createdAt)} · {order.paymentMethod} · Buyer:{' '}
+                          <strong className="text-stone-800">{order.customerName}</strong> → Farm:{' '}
                           <strong className="text-stone-800">{order.farmName || order.farmerName}</strong>
                         </p>
+                        {order.shippingAddress && (
+                          <p className="mt-0.5 text-xs text-stone-500">Ship to: {order.shippingAddress}</p>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3">
@@ -420,7 +442,7 @@ export function AdminDashboardPage() {
                           <button
                             key={nextSt}
                             type="button"
-                            disabled={busyKey === `order-${order.id}`}
+                            disabled={busyTarget?.kind === 'order' && busyTarget.id === order.id}
                             onClick={() => void handleOrderStatus(order, nextSt)}
                             className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition disabled:opacity-60 ${
                               nextSt === 'CANCELLED'
@@ -433,6 +455,8 @@ export function AdminDashboardPage() {
                         ))}
                       </div>
                     </div>
+
+                    <OrderItemsList items={order.items} textSizeClass="text-xs" />
                   </article>
                 )
               })}

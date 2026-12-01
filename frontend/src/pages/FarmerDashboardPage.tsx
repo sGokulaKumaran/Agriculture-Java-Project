@@ -13,14 +13,30 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { catalogApi, extractErrorMessage, orderApi } from '../api'
 import { ProductFormModal } from '../components/farmer/ProductFormModal'
+import { OrderItemsList } from '../components/OrderItemsList'
 import { ProductImage } from '../components/ProductImage'
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../context/useAuth'
 import { useToast } from '../context/useToast'
 import type { Category, Order, OrderStatus, Product } from '../types'
 import { formatDateTime, formatINR, isProductInStock } from '../utils/formatters'
+import { ORDER_NEXT_STATUSES } from '../utils/orderTransitions'
 
 type FarmerTab = 'products' | 'orders'
+type BusyTarget = { kind: 'product' | 'order'; id: number } | null
+
+interface OrderActionMeta {
+  label: string
+  variant: 'primary' | 'danger'
+  icon?: 'confirm' | 'ship'
+}
+
+const ORDER_ACTION_META: Partial<Record<OrderStatus, OrderActionMeta>> = {
+  CONFIRMED: { label: 'Confirm Order', variant: 'primary', icon: 'confirm' },
+  SHIPPED: { label: 'Mark Shipped', variant: 'primary', icon: 'ship' },
+  DELIVERED: { label: 'Mark Delivered', variant: 'primary', icon: 'confirm' },
+  CANCELLED: { label: 'Cancel Order', variant: 'danger' },
+}
 
 export function FarmerDashboardPage() {
   const { user } = useAuth()
@@ -34,7 +50,7 @@ export function FarmerDashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
-  const [busyId, setBusyId] = useState<number | null>(null)
+  const [busyTarget, setBusyTarget] = useState<BusyTarget>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -73,11 +89,21 @@ export function FarmerDashboardPage() {
     )
     setModalOpen(false)
     setEditingProduct(null)
-    showToast(isEdit ? `Updated ${saved.name}` : `Published ${saved.name}`, 'success')
+    const isHidden = !saved.available || saved.availableQuantity <= 0
+    const actionLabel = isEdit ? 'Updated' : 'Published'
+    if (isHidden) {
+      const reason = saved.availableQuantity <= 0 ? 'out of stock — hidden from marketplace' : 'hidden from marketplace'
+      showToast(`${actionLabel} ${saved.name} (${reason})`, 'info')
+    } else {
+      showToast(`${actionLabel} ${saved.name}`, 'success')
+    }
   }
 
   const handleDeleteProduct = async (product: Product) => {
-    setBusyId(product.id)
+    if (!window.confirm(`Delete "${product.name}" from your listings?`)) {
+      return
+    }
+    setBusyTarget({ kind: 'product', id: product.id })
     try {
       await catalogApi.deleteProduct(product.id)
       setProducts((prev) => prev.filter((p) => p.id !== product.id))
@@ -85,24 +111,28 @@ export function FarmerDashboardPage() {
     } catch (err) {
       showToast(extractErrorMessage(err, 'Could not delete product'), 'error')
     } finally {
-      setBusyId(null)
+      setBusyTarget(null)
     }
   }
 
   const handleStatusUpdate = async (order: Order, nextStatus: OrderStatus) => {
-    setBusyId(order.id)
+    setBusyTarget({ kind: 'order', id: order.id })
     try {
       const updated = await orderApi.updateFarmerOrderStatus(order.id, nextStatus)
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
-      if (nextStatus === 'CANCELLED') {
-        const refreshed = await catalogApi.getFarmerProducts()
-        setProducts(refreshed)
-      }
       showToast(`Order ${order.orderNumber} marked ${nextStatus}`, 'success')
+      if (nextStatus === 'CANCELLED') {
+        try {
+          const refreshed = await catalogApi.getFarmerProducts()
+          setProducts(refreshed)
+        } catch {
+          // Non-fatal: order cancellation succeeded on the server
+        }
+      }
     } catch (err) {
       showToast(extractErrorMessage(err, 'Failed to update order status'), 'error')
     } finally {
-      setBusyId(null)
+      setBusyTarget(null)
     }
   }
 
@@ -255,11 +285,15 @@ export function FarmerDashboardPage() {
                       </button>
                       <button
                         type="button"
-                        disabled={busyId === product.id}
+                        disabled={busyTarget?.kind === 'product' && busyTarget.id === product.id}
                         onClick={() => void handleDeleteProduct(product)}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
                       >
-                        {busyId === product.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                        {busyTarget?.kind === 'product' && busyTarget.id === product.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
                         Delete
                       </button>
                     </div>
@@ -298,73 +332,30 @@ export function FarmerDashboardPage() {
                 </div>
               </div>
 
-              <ul className="mt-3 divide-y divide-stone-100 rounded-xl bg-stone-50 px-4">
-                {order.items.map((item) => (
-                  <li key={item.id} className="flex justify-between py-2 text-sm">
-                    <span className="text-stone-800">
-                      {item.productName} ({item.quantity} {item.unit})
-                    </span>
-                    <span className="font-semibold text-stone-900">{formatINR(item.lineTotal)}</span>
-                  </li>
-                ))}
-              </ul>
+              <OrderItemsList items={order.items} />
 
               <div className="mt-4 flex flex-wrap justify-end gap-2">
-                {order.status === 'PLACED' && (
-                  <>
+                {ORDER_NEXT_STATUSES[order.status].map((nextStatus) => {
+                  const action = ORDER_ACTION_META[nextStatus]
+                  if (!action) return null
+                  return (
                     <button
+                      key={nextStatus}
                       type="button"
-                      disabled={busyId === order.id}
-                      onClick={() => void handleStatusUpdate(order, 'CONFIRMED')}
-                      className="vh-btn-primary px-4 py-2 text-xs"
+                      disabled={busyTarget?.kind === 'order' && busyTarget.id === order.id}
+                      onClick={() => void handleStatusUpdate(order, nextStatus)}
+                      className={
+                        action.variant === 'danger'
+                          ? 'rounded-xl border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60'
+                          : 'vh-btn-primary px-4 py-2 text-xs'
+                      }
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Confirm Order
+                      {action.icon === 'confirm' && <CheckCircle2 className="h-3.5 w-3.5" />}
+                      {action.icon === 'ship' && <Truck className="h-3.5 w-3.5" />}
+                      {action.label}
                     </button>
-                    <button
-                      type="button"
-                      disabled={busyId === order.id}
-                      onClick={() => void handleStatusUpdate(order, 'CANCELLED')}
-                      className="rounded-xl border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
-                    >
-                      Cancel Order
-                    </button>
-                  </>
-                )}
-
-                {order.status === 'CONFIRMED' && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={busyId === order.id}
-                      onClick={() => void handleStatusUpdate(order, 'SHIPPED')}
-                      className="vh-btn-primary px-4 py-2 text-xs"
-                    >
-                      <Truck className="h-3.5 w-3.5" />
-                      Mark Shipped
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyId === order.id}
-                      onClick={() => void handleStatusUpdate(order, 'CANCELLED')}
-                      className="rounded-xl border border-red-200 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
-                    >
-                      Cancel Order
-                    </button>
-                  </>
-                )}
-
-                {order.status === 'SHIPPED' && (
-                  <button
-                    type="button"
-                    disabled={busyId === order.id}
-                    onClick={() => void handleStatusUpdate(order, 'DELIVERED')}
-                    className="vh-btn-primary px-4 py-2 text-xs"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Mark Delivered
-                  </button>
-                )}
+                  )
+                })}
               </div>
             </article>
           ))}

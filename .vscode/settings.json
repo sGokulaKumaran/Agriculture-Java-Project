@@ -1,0 +1,26 @@
+{
+  "files.exclude": {
+    "target": true,
+    "**/target": true,
+    "frontend/dist": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/target": true,
+    "frontend/dist": true
+  },
+  "java.import.gradle.enabled": false,
+  "java.import.maven.enabled": true,
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "target/**",
+    "**/target/**",
+    "frontend/**"
+  ],
+  "java.compile.nullAnalysis.mode": "disabled",
+  "maven.excludedFolders": [
+    "**/target",
+    "frontend/**"
+  ]
+}

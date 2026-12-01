@@ -2,9 +2,9 @@
 
 - **Project Path:** `e:\My projects\Agriculture College Project\Agriculture-Java-Project`
 - **Spec / Plan Source:** `C:\Users\gokul\.gemini\antigravity\brain\4bf63c66-51ac-4dec-b76f-745d78cfc1a0\implementation_plan.md` & User Project Documentation v1.0
-- **Active Ticket:** `T-008`
+- **Active Ticket:** `None`
 - **Paused Ticket:** `None`
-- **Next Up:** `T-008`
+- **Next Up:** `T-009`
 
 ## Ticket Overview
 
@@ -17,7 +17,7 @@
 | T-005 | `[x]` | Implement Admin analytics and User/Category/Product/Order oversight APIs | T-004 |
 | T-006 | `[x]` | Build Frontend API client, Auth/Cart contexts, protected routes, and Auth/Profile UI | T-002 |
 | T-007 | `[x]` | Build Customer Marketplace, Product Details, Cart, Checkout, and Order History UI | T-004, T-006 |
-| T-008 | `[~]` | Build Farmer Dashboard and Admin Dashboard UI | T-005, T-007 |
+| T-008 | `[x]` | Build Farmer Dashboard and Admin Dashboard UI | T-005, T-007 |
 | T-009 | `[ ]` | Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs | T-008 |
 
 > Status Legend: `[ ]` Pending | `[~]` In Progress | `[x]` Done | `[!]` Revision
@@ -147,10 +147,10 @@
 - **Notes:** Completed. Cleared T-006 minor items (`vh-btn-primary`, `RoleBadge` in mobile `Navbar`, `key={user.id}` in `ProfilePage`). Implemented `formatters.ts` (with guarded `formatDate`/`formatDateTime` and `isProductInStock`), `ProductImage.tsx`, `useCustomerCartAction.ts`, `MarketplacePage.tsx` (keyed filter loading state & cart-aware stock caps), `ProductDetailsPage.tsx` (keyed param remount & cart-aware quantity bounds), `CartPage.tsx` (out-of-stock/over-stock guard), `CheckoutPage.tsx` + `components/checkout/*` (`OrderConfirmationView`, `SimulatedPaymentModal`, `farmerId` key, and cart loading guard), `CustomerOrdersPage.tsx`, and wired routes in `App.tsx`. Verified `npm run lint` (exit 0) and `npm run build` (`529ms`). Live browser + PostgreSQL E2E run scheduled alongside T-008 completion.
 
 ### T-008: Build Farmer Dashboard and Admin Dashboard UI
-- **Status:** `[~]` In Progress
+- **Status:** `[x]` Done
 - **Depends On:** T-005, T-007
 - **Context Pointers:**
-  - `frontend/src/pages/FarmerDashboardPage.tsx`, `components/ProductFormModal.tsx`, `pages/AdminDashboardPage.tsx`
+  - `frontend/src/pages/FarmerDashboardPage.tsx`, `frontend/src/components/farmer/ProductFormModal.tsx`, `frontend/src/pages/AdminDashboardPage.tsx`, `frontend/src/components/admin/AdminCategoriesTab.tsx`, `frontend/src/components/OrderItemsList.tsx`, `frontend/src/utils/orderTransitions.ts`
   - Project Doc Sections 5.2, 5.4, 5.8, 8
 - **Functionality & Scope:**
   - Build `FarmerDashboardPage` with KPI cards, My Products CRUD table/grid, `ProductFormModal` (category selector, unit dropdown `kg/g/quintal/litre/dozen/pack`, Image URL input + sample preset picker + live image preview, availability toggle), and Farmer Orders tab with status transition buttons.
@@ -159,7 +159,7 @@
   - Farmer can add/edit/delete products with live image preview and advance customer order statuses.
   - Admin can view platform stats and manage users, categories, products, and orders.
   - `npm run lint`, `npm run build`, and live browser end-to-end verification pass against PostgreSQL.
-- **Notes:** UI built and static checks verified (`npm run lint` exit 0, `npm run build` 406ms). Waiting on local PostgreSQL `vayalhub_db` credentials/setup to run live backend (`:8080`) + browser E2E verification before marking Done.
+- **Notes:** Completed. Fixed T-008 review items (`ProductFormModal` stock=0 checkbox disable/hint, `maxLength`, empty-category fallback, `type="url"` input with trimmed preview, working Tomatoes preset URL; `FarmerDashboardPage` `BusyTarget`, delete confirm, shared `ORDER_NEXT_STATUSES` transition map, isolated stock refresh, unified out-of-stock/hidden save toast; `AdminCategoriesTab` functional state updater, delete confirm, `onCategoryUpdated` refresh; `AdminDashboardPage` `AdminBusyTarget`, 0-stock visibility toggle guard, delete confirm, isolated refresh, shared `OrderItemsList`, order metadata display), cleaned root `target/`, added `.gitignore` & `.vscode/settings.json`, deduplicated `jarRepositories.xml`, restored `:postgres` DB fallback with optional `.env` import, and verified full-stack Chrome E2E against PostgreSQL 18 + Spring Boot 3.4.4 (`11/11` backend tests pass, `npm run lint` & `npm run build` pass).
 
 ### T-009: Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs
 - **Status:** `[ ]` Pending

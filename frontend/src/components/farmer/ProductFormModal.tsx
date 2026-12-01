@@ -9,7 +9,7 @@ const PRODUCT_UNITS = ['kg', 'g', 'quintal', 'litre', 'dozen', 'pack'] as const
 const IMAGE_PRESETS = [
   {
     label: 'Tomatoes',
-    url: 'https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=800&q=80',
+    url: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80',
   },
   {
     label: 'Greens',
@@ -101,6 +101,8 @@ function ProductFormBody({
     }
   }
 
+  const isZeroStock = availableQuantity.trim() !== '' && Number(availableQuantity) <= 0
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
@@ -130,6 +132,7 @@ function ProductFormBody({
                 id="prod-name"
                 type="text"
                 required
+                maxLength={150}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Organic Country Tomatoes"
@@ -143,15 +146,22 @@ function ProductFormBody({
               </label>
               <select
                 id="prod-cat"
-                value={categoryId}
+                value={categories.length === 0 ? 0 : categoryId}
+                disabled={categories.length === 0}
                 onChange={(e) => setCategoryId(Number(e.target.value))}
-                className="vh-input bg-white"
+                className="vh-input bg-white disabled:bg-stone-100 disabled:text-stone-500"
               >
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
+                {categories.length === 0 ? (
+                  <option value={0} disabled>
+                    No categories available
                   </option>
-                ))}
+                ) : (
+                  categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
           </div>
@@ -217,6 +227,7 @@ function ProductFormBody({
             <textarea
               id="prod-desc"
               rows={2}
+              maxLength={1200}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Harvest freshness, variety, and growing notes"
@@ -235,6 +246,7 @@ function ProductFormBody({
                 <input
                   id="prod-img"
                   type="url"
+                  maxLength={1000}
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
@@ -256,20 +268,32 @@ function ProductFormBody({
               </div>
 
               <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-                <ProductImage src={imageUrl} alt={name || 'Product preview'} className="h-28 w-full" />
+                <ProductImage src={imageUrl.trim()} alt={name || 'Product preview'} className="h-28 w-full" />
               </div>
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-stone-700">
-            <input
-              type="checkbox"
-              checked={available}
-              onChange={(e) => setAvailable(e.target.checked)}
-              className="h-4 w-4 rounded accent-brand-800"
-            />
-            Mark product as available in marketplace
-          </label>
+          <div>
+            <label
+              className={`inline-flex items-center gap-2 text-sm font-medium ${
+                isZeroStock ? 'cursor-not-allowed text-stone-400' : 'cursor-pointer text-stone-700'
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={!isZeroStock && available}
+                disabled={isZeroStock}
+                onChange={(e) => setAvailable(e.target.checked)}
+                className="h-4 w-4 rounded accent-brand-800 disabled:cursor-not-allowed"
+              />
+              Mark product as available in marketplace
+            </label>
+            {isZeroStock && (
+              <p className="mt-1 text-xs text-amber-700">
+                Stock is 0 — this product will stay hidden from the marketplace until stock is added.
+              </p>
+            )}
+          </div>
 
           <div className="flex justify-end gap-3 border-t border-stone-200 pt-4">
             <button
@@ -280,7 +304,11 @@ function ProductFormBody({
             >
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="vh-btn-primary px-5">
+            <button
+              type="submit"
+              disabled={submitting || categories.length === 0}
+              className="vh-btn-primary px-5 disabled:cursor-not-allowed disabled:opacity-60"
+            >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {isEdit ? 'Save Changes' : 'Publish Produce'}
             </button>

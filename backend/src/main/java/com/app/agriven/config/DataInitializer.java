@@ -117,7 +117,7 @@ public class DataInitializer implements CommandLineRunner {
                         .unit("kg")
                         .availableQuantity(120)
                         .description("Sun-ripened juicy country tomatoes harvested fresh every morning without synthetic sprays.")
-                        .imageUrl("https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=800&q=80")
+                        .imageUrl("https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80")
                         .available(true)
                         .build(),
                 Product.builder()

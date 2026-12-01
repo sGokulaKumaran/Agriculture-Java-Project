@@ -6,10 +6,15 @@ import type { Category } from '../../types'
 
 interface AdminCategoriesTabProps {
   categories: Category[]
-  onCategoriesChange: (next: Category[]) => void
+  onCategoriesChange: (updater: (prev: Category[]) => Category[]) => void
+  onCategoryUpdated?: () => Promise<void>
 }
 
-export function AdminCategoriesTab({ categories, onCategoriesChange }: AdminCategoriesTabProps) {
+export function AdminCategoriesTab({
+  categories,
+  onCategoriesChange,
+  onCategoryUpdated,
+}: AdminCategoriesTabProps) {
   const { showToast } = useToast()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -35,11 +40,18 @@ export function AdminCategoriesTab({ categories, onCategoriesChange }: AdminCate
       const payload = { name: name.trim(), description: description.trim() || undefined }
       if (editingId !== null) {
         const updated = await adminApi.updateCategory(editingId, payload)
-        onCategoriesChange(categories.map((c) => (c.id === updated.id ? updated : c)))
+        onCategoriesChange((prev) => prev.map((c) => (c.id === updated.id ? updated : c)))
         showToast(`Updated category "${updated.name}"`, 'success')
+        if (onCategoryUpdated) {
+          try {
+            await onCategoryUpdated()
+          } catch {
+            // Non-fatal: category update succeeded even if background product refresh failed
+          }
+        }
       } else {
         const created = await adminApi.createCategory(payload)
-        onCategoriesChange([...categories, created])
+        onCategoriesChange((prev) => [...prev, created])
         showToast(`Created category "${created.name}"`, 'success')
       }
       resetForm()
@@ -51,10 +63,13 @@ export function AdminCategoriesTab({ categories, onCategoriesChange }: AdminCate
   }
 
   const handleDelete = async (category: Category) => {
+    if (!window.confirm(`Delete category "${category.name}"?`)) {
+      return
+    }
     setBusyId(category.id)
     try {
       await adminApi.deleteCategory(category.id)
-      onCategoriesChange(categories.filter((c) => c.id !== category.id))
+      onCategoriesChange((prev) => prev.filter((c) => c.id !== category.id))
       if (editingId === category.id) resetForm()
       showToast(`Deleted category "${category.name}"`, 'info')
     } catch (err) {
@@ -87,6 +102,7 @@ export function AdminCategoriesTab({ categories, onCategoriesChange }: AdminCate
               id="cat-name"
               type="text"
               required
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Organic Honey"
@@ -101,6 +117,7 @@ export function AdminCategoriesTab({ categories, onCategoriesChange }: AdminCate
             <textarea
               id="cat-desc"
               rows={2}
+              maxLength={255}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short description for marketplace shoppers"
