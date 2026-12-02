@@ -34,6 +34,7 @@
   <circle r="4.5" fill="#16a34a"><animateMotion dur="1.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#ord2"/></animateMotion></circle>
   <circle r="4.5" fill="#16a34a"><animateMotion dur="1.2s" begin="0.8s" repeatCount="indefinite"><mpath href="#ord3"/></animateMotion></circle>
   <circle r="4" fill="#ef4444"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#can1"/></animateMotion></circle>
+  <circle r="4" fill="#ef4444"><animateMotion dur="1.6s" begin="0.5s" repeatCount="indefinite"><mpath href="#can2"/></animateMotion></circle>
 
   <!-- State 1: PLACED -->
   <g transform="translate(36, 84)" filter="url(#shOrd)">
@@ -79,7 +80,7 @@
     <text x="138" y="61" text-anchor="middle" class="nodeSub">Farmer/Admin can cancel PLACED or CONFIRMED</text>
     <text x="138" y="78" text-anchor="middle" class="lblRed">→ Acquires product row locks &amp; restores stock + visibility</text>
   </g>
-  <text x="200" y="268" text-anchor="middle" class="lblRed">Customer Cancel</text>
+  <text x="200" y="276" text-anchor="middle" class="lblRed">Customer Cancel</text>
 
   <!-- Payment Modes Info Card -->
   <g transform="translate(650, 220)" filter="url(#shOrd)">

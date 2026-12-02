@@ -1,0 +1,75 @@
+name: VayalHub CI
+
+on:
+  push:
+    branches: [starter, main]
+  pull_request:
+    branches: [starter, main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run Spring Boot integration tests (H2 test profile)
+        working-directory: backend
+        run: ./mvnw -B test
+
+  frontend-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Lint and build frontend
+        working-directory: frontend
+        run: npm run lint && npm run build
+
+  docs-and-svg-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify portable doc links and valid SVG XML
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re, sys, xml.etree.ElementTree as ET
+
+          root = pathlib.Path(".")
+          md_files = [root / "README.md", *sorted((root / "docs").glob("*.md"))]
+          errors = []
+
+          for md in md_files:
+              text = md.read_text(encoding="utf-8")
+              if "file:///" in text:
+                  errors.append(f"{md}: contains non-portable file:/// link")
+              for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", text):
+                  target = m.group(1).strip()
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  clean = target.split("#")[0]
+                  resolved = (md.parent / clean).resolve()
+                  if not resolved.exists():
+                      errors.append(f"{md}: broken relative link -> {target}")
+
+          for svg in sorted((root / "docs" / "assets").glob("*.svg")):
+              try:
+                  ET.parse(svg)
+              except ET.ParseError as exc:
+                  errors.append(f"{svg}: invalid XML ({exc})")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified {len(md_files)} markdown docs and SVGs cleanly.")
+          EOF

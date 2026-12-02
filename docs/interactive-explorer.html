@@ -386,6 +386,14 @@
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
 
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function render() {
       const flow = FLOWS[activeFlowIdx];
       const step = flow.steps[activeStepIdx];
@@ -407,23 +415,23 @@
       flow.steps.forEach((s, idx) => {
         const card = document.createElement('div');
         card.className = 'node' + (idx === activeStepIdx ? ' active' : '');
-        card.innerHTML = `<span class="badge">Step ${idx + 1} · ${s.layer}</span><h3>${s.title}</h3><p>${s.file.split('/').pop()}</p>`;
+        card.innerHTML = `<span class="badge">Step ${idx + 1} · ${escapeHtml(s.layer)}</span><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.file.split('/').pop())}</p>`;
         card.onclick = () => { activeStepIdx = idx; render(); };
         nodesEl.appendChild(card);
       });
 
       detailEl.innerHTML = `
-        <h2>Step ${activeStepIdx + 1}: ${step.title}</h2>
-        <div class="analogy"><strong>Plain-English Analogy:</strong> ${step.analogy}</div>
-        <div class="meta-row"><strong>Source File</strong><code>${step.file}</code></div>
-        <div class="meta-row"><strong>Function Call Chain</strong><code>${step.calls}</code></div>
-        <p style="margin-top:12px;font-size:14px;">${step.details}</p>
+        <h2>Step ${activeStepIdx + 1}: ${escapeHtml(step.title)}</h2>
+        <div class="analogy"><strong>Plain-English Analogy:</strong> ${escapeHtml(step.analogy)}</div>
+        <div class="meta-row"><strong>Source File</strong><code>${escapeHtml(step.file)}</code></div>
+        <div class="meta-row"><strong>Function Call Chain</strong><code>${escapeHtml(step.calls)}</code></div>
+        <p style="margin-top:12px;font-size:14px;">${escapeHtml(step.details)}</p>
       `;
 
       payloadEl.innerHTML = `
-        <h2>${step.codeTitle}</h2>
+        <h2>${escapeHtml(step.codeTitle)}</h2>
         <p style="margin:0;font-size:13px;color:var(--muted);">What executes or travels across this layer:</p>
-        <pre><code>${step.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+        <pre><code>${escapeHtml(step.code)}</code></pre>
       `;
     }
 

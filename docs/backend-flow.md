@@ -12,11 +12,11 @@
 
 ## 1. Startup Sequence (Runs Once When Backend Boots)
 
-1. [`AgrivenApplication.main()`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/AgrivenApplication.java) boots Spring Boot 3.4.4 & Embedded Tomcat (`:8080`).
+1. [`AgrivenApplication.main()`](../backend/src/main/java/com/app/agriven/AgrivenApplication.java) boots Spring Boot 3.4.4 & Embedded Tomcat (`:8080`).
 2. `application.properties` loads defaults (`vayalhub_db`, `:8080`, `.env` optional import).
 3. `Hibernate` validates/creates all 7 tables (`spring.jpa.hibernate.ddl-auto=update`).
 4. Spring registers `@Configuration` beans: `CorsConfig`, `JwtConfig`, `SecurityConfig` (creates `BCryptPasswordEncoder` + SecurityFilterChain), and `SwaggerConfig`.
-5. [`DataInitializer.run()`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/config/DataInitializer.java) executes inside `@Transactional`:
+5. [`DataInitializer.run()`](../backend/src/main/java/com/app/agriven/config/DataInitializer.java) executes inside `@Transactional`:
    - Ensures default admin (`admin@vayalhub.com`), 7 categories (`Vegetables`, `Fruits`, `Grains`, `Pulses`, `Spices`, `Seeds`, `Others`), demo farmer (`farmer@vayalhub.com` / `"Kaveri Natural Farms"`), and demo customer (`customer@vayalhub.com`) exist.
    - If `productRepository.count() == 0`, seeds 8 starter products linked to the demo farmer & categories.
 

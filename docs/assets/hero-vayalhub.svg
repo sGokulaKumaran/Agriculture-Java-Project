@@ -29,16 +29,11 @@
         0%, 100% { transform: translateY(0px); }
         50% { transform: translateY(-4px); }
       }
-      @keyframes pulseGlow {
-        0%, 100% { opacity: 0.35; r: 54; }
-        50% { opacity: 0.75; r: 62; }
-      }
       @keyframes dashFlow {
         to { stroke-dashoffset: -28; }
       }
       .floatSlow { animation: floatY 4.5s ease-in-out infinite; }
       .floatSlowDelay { animation: floatY 4.5s ease-in-out 1.4s infinite; }
-      .ringPulse { animation: pulseGlow 3s ease-in-out infinite; }
       .stream { stroke-dasharray: 8 6; animation: dashFlow 1.2s linear infinite; }
     </style>
   </defs>
@@ -56,8 +51,8 @@
     <text x="56" y="43" class="sub">Direct Farm-to-Customer Marketplace · Spring Boot 3.4 · React 19 · PostgreSQL 18</text>
 
     <!-- Live Status Pill -->
-    <g transform="translate(650, 8)">
-      <rect width="238" height="28" rx="14" fill="#14532d" stroke="#22c55e" stroke-width="1"/>
+    <g transform="translate(624, 8)">
+      <rect width="264" height="28" rx="14" fill="#14532d" stroke="#22c55e" stroke-width="1"/>
       <circle cx="16" cy="14" r="4.5" fill="#4ade80">
         <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
       </circle>
@@ -110,7 +105,10 @@
 
   <!-- Center Hub: Spring Boot API -->
   <g transform="translate(376, 128)" filter="url(#cardShadow)">
-    <circle cx="104" cy="52" r="56" fill="#22c55e" opacity="0.2" class="ringPulse"/>
+    <circle cx="104" cy="52" r="56" fill="#22c55e" opacity="0.25">
+      <animate attributeName="r" values="54;62;54" dur="3s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.2;0.45;0.2" dur="3s" repeatCount="indefinite"/>
+    </circle>
     <rect width="208" height="104" rx="16" fill="url(#hubGrad)" stroke="#4ade80" stroke-width="2"/>
     <text x="104" y="28" text-anchor="middle" class="hubTitle">Spring Boot 3.4 API</text>
     <text x="104" y="46" text-anchor="middle" class="hubSub">Embedded Tomcat (:8080)</text>

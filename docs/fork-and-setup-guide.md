@@ -23,7 +23,7 @@ Install these tools in order before opening the code:
 | **PostgreSQL + pgAdmin 4** | [postgresql.org/download](https://www.postgresql.org/download/) · [pgadmin.org/download](https://www.pgadmin.org/download/) | Installs PostgreSQL 18 database engine (`5432`) and pgAdmin 4 GUI (Windows PostgreSQL installer bundles pgAdmin 4 automatically!) | `psql --version` |
 
 > **Why Node.js & `npm` Are Mandatory:**  
-> Git repositories do **not** store the `node_modules/` folder (thousands of third-party React/Vite files). Running `npm install` reads [`frontend/package.json`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/frontend/package.json) and installs every library React needs to render pages and compile TypeScript.
+> Git repositories do **not** store the `node_modules/` folder (thousands of third-party React/Vite files). Running `npm install` reads [`frontend/package.json`](../frontend/package.json) and installs every library React needs to render pages and compile TypeScript.
 
 ---
 
@@ -36,7 +36,7 @@ Install these tools in order before opening the code:
    cd Agriculture-Java-Project
    ```
 3. You will open **two focused IDE views** (or VS Code for overall/frontend + IntelliJ for backend):
-   - **VS Code:** `File → Open Folder...` → select the **root** `Agriculture-Java-Project/` folder (already pre-configured by [`.vscode/settings.json`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/.vscode/settings.json)).
+   - **VS Code:** `File → Open Folder...` → select the **root** `Agriculture-Java-Project/` folder (already pre-configured by [`.vscode/settings.json`](../.vscode/settings.json)).
    - **IntelliJ IDEA:** `File → Open...` → select **`backend/pom.xml`** (or the `backend/` subfolder) and choose **Open as Project** so Maven downloads all Spring Boot dependencies automatically.
 
 ---
@@ -67,7 +67,7 @@ If your local PostgreSQL server isn't already listed under **Servers** in pgAdmi
 1. Expand **Servers → PostgreSQL 18** in the left tree.
 2. Right-click **Databases → Create → Database...**.
 3. On the **General** tab:
-   - **Database:** `vayalhub_db` *(exact spelling matching [`application.properties`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/resources/application.properties#L5))*
+   - **Database:** `vayalhub_db` *(exact spelling matching [`application.properties`](../backend/src/main/resources/application.properties#L5))*
    - **Owner:** `postgres`
 4. Click **Save**.
 
@@ -78,7 +78,7 @@ If your local PostgreSQL server isn't already listed under **Servers** in pgAdmi
 ### 3.3 How Tables Are Created (And How to Inspect Them in pgAdmin 4)
 
 > **Important Beginner Question: "Do I need to run manual `CREATE TABLE` SQL in pgAdmin?"**  
-> **No!** [`application.properties`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/resources/application.properties#L11) sets `spring.jpa.hibernate.ddl-auto=update`. The very first time you start Spring Boot (in Step 4 below), **Hibernate automatically creates all 7 PostgreSQL tables** (`users`, `categories`, `products`, `carts`, `cart_items`, `orders`, `order_items`) and [`DataInitializer.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/config/DataInitializer.java) seeds the default admin, 7 crop categories, demo farmer, demo customer, and 8 starter items!
+> **No!** [`application.properties`](../backend/src/main/resources/application.properties#L11) sets `spring.jpa.hibernate.ddl-auto=update`. The very first time you start Spring Boot (in Step 4 below), **Hibernate automatically creates all 7 PostgreSQL tables** (`users`, `categories`, `products`, `carts`, `cart_items`, `orders`, `order_items`) and [`DataInitializer.java`](../backend/src/main/java/com/app/agriven/config/DataInitializer.java) seeds the default admin, 7 crop categories, demo farmer, demo customer, and 8 starter items!
 
 Once you start the backend in Step 4, verify the created tables & rows in pgAdmin:
 1. Right-click **`vayalhub_db`** → **Query Tool**.
@@ -112,11 +112,11 @@ Once you start the backend in Step 4, verify the created tables & rows in pgAdmi
 
 ## Step 4: Configure & Run the Backend in IntelliJ IDEA
 
-When [`AgrivenApplication.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/AgrivenApplication.java) starts, Spring Boot needs your PostgreSQL password (`DB_PASSWORD`). If your PostgreSQL password is `postgres`, it already works by default—otherwise set it safely in **either** IntelliJ Run Configuration OR a local gitignored `backend/.env` file.
+When [`AgrivenApplication.java`](../backend/src/main/java/com/app/agriven/AgrivenApplication.java) starts, Spring Boot needs your PostgreSQL password (`DB_PASSWORD`). If your PostgreSQL password is `postgres`, it already works by default—otherwise set it safely in **either** IntelliJ Run Configuration OR a local gitignored `backend/.env` file.
 
 ### Option A (Recommended IDE Way): Set Environment Variables in IntelliJ IDEA
 1. Open `backend/` in IntelliJ IDEA and let Maven finish syncing dependencies (check the bottom progress bar).
-2. Open [`AgrivenApplication.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/AgrivenApplication.java), click the green ▶ gutter icon once (or click **Run → Edit Configurations...** from the top menu).
+2. Open [`AgrivenApplication.java`](../backend/src/main/java/com/app/agriven/AgrivenApplication.java), click the green ▶ gutter icon once (or click **Run → Edit Configurations...** from the top menu).
 3. Select **AgrivenApplication**. If the **Environment variables** input field is hidden, click **Modify options** (or press `Alt+M` / `Cmd+M`) and tick **Environment variables**:
 
 ![IntelliJ IDEA Modify Options -> Environment Variables](assets/setup/intellij-modify-options.png)
@@ -135,11 +135,11 @@ When [`AgrivenApplication.java`](file:///e:/My%20projects/Agriculture%20College%
 ---
 
 ### Option B (Quick `.env` File Shortcut — Works Everywhere)
-Because [`application.properties`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/resources/application.properties#L3) includes:
+Because [`application.properties`](../backend/src/main/resources/application.properties#L3) includes:
 ```properties
 spring.config.import=optional:file:.env[.properties],optional:file:backend/.env[.properties]
 ```
-you can simply copy [`backend/.env.example`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/.env.example) to **`backend/.env`** and put your local PostgreSQL password inside:
+you can simply copy [`backend/.env.example`](../backend/.env.example) to **`backend/.env`** and put your local PostgreSQL password inside:
 ```properties
 SERVER_PORT=8080
 DB_URL=jdbc:postgresql://localhost:5432/vayalhub_db
@@ -148,7 +148,7 @@ DB_PASSWORD=YOUR_PG_PASSWORD
 JWT_SECRET=VayalHubSuperSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026
 CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
-*(`.gitignore` already ignores `.env` and `backend/.env` so your personal password is never pushed to GitHub!)*
+*(`.gitignore` already ignores `.env` and `backend/.env` so your personal password is never pushed to GitHub! Do **not** wrap values in quotes—write `DB_PASSWORD=mypassword`, not `"mypassword"`, because Spring `.properties` import preserves literal quotes.)*
 
 ---
 
@@ -181,7 +181,7 @@ $env:DB_PASSWORD="YOUR_PG_PASSWORD"
    ```
 
 > **VS Code Java Workspace Tip:**  
-> If you also installed VS Code's Java Extension Pack and see old cached red badges on `backend/pom.xml` or `src/test`, press `Ctrl + Shift + P` → run **`Java: Clean Java Language Server Workspace`** → **Restart and delete**. [`.vscode/settings.json`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/.vscode/settings.json) keeps `frontend/` and `target/` cleanly excluded.
+> If you also installed VS Code's Java Extension Pack and see old cached red badges on `backend/pom.xml` or `src/test`, press `Ctrl + Shift + P` → run **`Java: Clean Java Language Server Workspace`** → **Restart and delete**. [`.vscode/settings.json`](../.vscode/settings.json) keeps `frontend/` and `target/` cleanly excluded.
 
 ---
 

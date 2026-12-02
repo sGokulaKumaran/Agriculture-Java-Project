@@ -26,7 +26,7 @@ Think of **VayalHub** as a direct-from-farm digital harvest market where **middl
 2. **Customers (`Storefront`)** search crops in real time, filter by category or in-stock status, check farm origin details, add items up to available stock limits, and pay via **Cash on Delivery (`COD`)** or **Simulated UPI/Card (`ONLINE_SIMULATED`)**. Even if one basket contains produce from multiple farms, checkout splits it automatically into one dedicated order per farmer while sharing one batch receipt ID.
 3. **Administrators (`Admin Console`)** monitor platform revenue & order analytics, enable/disable user accounts safely, manage crop categories, moderate product visibility, and oversee every order across the marketplace.
 
-> **Interactive Architecture & Call-Graph Explorer:** Want to click through any workflow step-by-step and watch exactly which React component calls which Axios API and Spring Boot controller/service method? Open **[`docs/interactive-explorer.html`](docs/interactive-explorer.html)** in your browser!
+> **Interactive Architecture & Call-Graph Explorer:** Want to click through any workflow step-by-step and watch exactly which React component calls which Axios API and Spring Boot controller/service method? Open **[`docs/interactive-explorer.html`](docs/interactive-explorer.html)** *(clone locally & open in your browser)*!
 
 ---
 

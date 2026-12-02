@@ -40,8 +40,8 @@ flowchart LR
 ```
 
 ### Why This Separation Matters
-1. **Zero HTML Coupling:** Backend controllers never generate HTML pages; every endpoint returns a uniform [`ApiResponse<T>`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/dto/response/ApiResponse.java) JSON envelope, so web, mobile, or Swagger clients can all consume the exact same API.
-2. **Stateless Security:** The server stores **no HTTP session state**. Every protected API call carries a signed HS256 JWT validated by [`JwtAuthFilter`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/security/JwtAuthFilter.java).
+1. **Zero HTML Coupling:** Backend controllers never generate HTML pages; every endpoint returns a uniform [`ApiResponse<T>`](../backend/src/main/java/com/app/agriven/dto/response/ApiResponse.java) JSON envelope, so web, mobile, or Swagger clients can all consume the exact same API.
+2. **Stateless Security:** The server stores **no HTTP session state**. Every protected API call carries a signed HS256 JWT validated by [`JwtAuthFilter`](../backend/src/main/java/com/app/agriven/security/JwtAuthFilter.java).
 3. **Strict Layer Responsibilities:**
    - **Controllers** parse/validate `@Valid` input DTOs and wrap responses.
    - **Services (`service/impl/*`)** own authorization ownership checks, transactions (`@Transactional`), multi-farmer checkout splitting, stock math, and state transitions.
@@ -69,13 +69,13 @@ erDiagram
 
 | Table | Entity Class | Key Columns & Constraints | Foreign Keys / Cascade |
 | :--- | :--- | :--- | :--- |
-| **`users`** | [`User.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/User.java) | `id` (PK), `name` (120), `email` (**UNIQUE**, 180), `password` (BCrypt), `role` (`CUSTOMER` \| `FARMER` \| `ADMIN`), `phone` (30), `address` (500), `farm_name` (160), `active` (`boolean`, default `true`), `created_at` | Referenced by `products`, `carts`, `orders` |
-| **`categories`** | [`Category.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/Category.java) | `id` (PK), `name` (**UNIQUE**, 80), `description` (255), `created_at` | Delete blocked if `countByCategoryId > 0` |
-| **`products`** | [`Product.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/Product.java) | `id` (PK), `name` (150), `price` (`DECIMAL(10,2)`), `unit` (30), `available_quantity` (`int`), `description` (1200), `image_url` (1000), `available` (`boolean`), `created_at`, `updated_at` | `farmer_id` → `users.id`; `category_id` → `categories.id` |
-| **`carts`** | [`Cart.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/Cart.java) | `id` (PK), `updated_at` | `customer_id` (**UNIQUE** `@OneToOne`) → `users.id`; `orphanRemoval=true` on `items` |
-| **`cart_items`** | [`CartItem.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/CartItem.java) | `id` (PK), `quantity` (`int`), **UNIQUE `(cart_id, product_id)`** | `cart_id` → `carts.id`; `product_id` → `products.id` |
-| **`orders`** | [`Order.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/Order.java) | `id` (PK), `order_number` (**UNIQUE**, `VH-...`), `checkout_batch_id` (`BATCH-...`), `total_amount` (`DECIMAL(12,2)`), `status`, `payment_method`, `payment_status`, `shipping_address`, `contact_phone`, `created_at`, `updated_at` | `customer_id` → `users.id`; `farmer_id` → `users.id` |
-| **`order_items`** | [`OrderItem.java`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/entity/OrderItem.java) | `id` (PK), `product_name` (snapshot), `unit` (snapshot), `quantity`, `unit_price` (`DECIMAL(10,2)` snapshot), `line_total` (`DECIMAL(12,2)`) | `order_id` → `orders.id`; `product_id` → `products.id` |
+| **`users`** | [`User.java`](../backend/src/main/java/com/app/agriven/entity/User.java) | `id` (PK), `name` (120), `email` (**UNIQUE**, 180), `password` (BCrypt), `role` (`CUSTOMER` \| `FARMER` \| `ADMIN`), `phone` (30), `address` (500), `farm_name` (160), `active` (`boolean`, default `true`), `created_at` | Referenced by `products`, `carts`, `orders` |
+| **`categories`** | [`Category.java`](../backend/src/main/java/com/app/agriven/entity/Category.java) | `id` (PK), `name` (**UNIQUE**, 80), `description` (255), `created_at` | Delete blocked if `countByCategoryId > 0` |
+| **`products`** | [`Product.java`](../backend/src/main/java/com/app/agriven/entity/Product.java) | `id` (PK), `name` (150), `price` (`DECIMAL(10,2)`), `unit` (30), `available_quantity` (`int`), `description` (1200), `image_url` (1000), `available` (`boolean`), `created_at`, `updated_at` | `farmer_id` → `users.id`; `category_id` → `categories.id` |
+| **`carts`** | [`Cart.java`](../backend/src/main/java/com/app/agriven/entity/Cart.java) | `id` (PK), `updated_at` | `customer_id` (**UNIQUE** `@OneToOne`) → `users.id`; `orphanRemoval=true` on `items` |
+| **`cart_items`** | [`CartItem.java`](../backend/src/main/java/com/app/agriven/entity/CartItem.java) | `id` (PK), `quantity` (`int`), **UNIQUE `(cart_id, product_id)`** | `cart_id` → `carts.id`; `product_id` → `products.id` |
+| **`orders`** | [`Order.java`](../backend/src/main/java/com/app/agriven/entity/Order.java) | `id` (PK), `order_number` (**UNIQUE**, `VH-...`), `checkout_batch_id` (`BATCH-...`), `total_amount` (`DECIMAL(12,2)`), `status`, `payment_method`, `payment_status`, `shipping_address`, `contact_phone`, `created_at`, `updated_at` | `customer_id` → `users.id`; `farmer_id` → `users.id` |
+| **`order_items`** | [`OrderItem.java`](../backend/src/main/java/com/app/agriven/entity/OrderItem.java) | `id` (PK), `product_name` (snapshot), `unit` (snapshot), `quantity`, `unit_price` (`DECIMAL(10,2)` snapshot), `line_total` (`DECIMAL(12,2)`) | `order_id` → `orders.id`; `product_id` → `products.id` |
 
 </details>
 
@@ -87,9 +87,9 @@ erDiagram
 
 | Capability | Guest | `CUSTOMER` | `FARMER` | `ADMIN` | Enforced By |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Browse & search marketplace (`/`, `/products/:id`) | Yes | Yes | Yes | Yes | [`SecurityConfig`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/config/SecurityConfig.java) (`GET /api/products/**`, `/api/categories/**`) |
-| Register (`CUSTOMER` / `FARMER` only) & Login | Yes | Yes | Yes | Yes | [`AuthServiceImpl`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/service/impl/AuthServiceImpl.java) (blocks `ADMIN` signup) |
-| View & edit own profile (`/profile`, `/api/users/me`) | No | Yes | Yes | Yes | [`ProtectedRoute`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/frontend/src/components/ProtectedRoute.tsx) + [`UserController`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/controller/UserController.java) |
+| Browse & search marketplace (`/`, `/products/:id`) | Yes | Yes | Yes | Yes | [`SecurityConfig`](../backend/src/main/java/com/app/agriven/config/SecurityConfig.java) (`GET /api/products/**`, `/api/categories/**`) |
+| Register (`CUSTOMER` / `FARMER` only) & Login | Yes | Yes | Yes | Yes | [`AuthServiceImpl`](../backend/src/main/java/com/app/agriven/service/impl/AuthServiceImpl.java) (blocks `ADMIN` signup) |
+| View & edit own profile (`/profile`, `/api/users/me`) | No | Yes | Yes | Yes | [`ProtectedRoute`](../frontend/src/components/ProtectedRoute.tsx) + [`UserController`](../backend/src/main/java/com/app/agriven/controller/UserController.java) |
 | Cart, Checkout & Cancel own `PLACED` order | No | **Yes** | No | No | `CartController` (`/api/cart/**`) & `@PreAuthorize("hasRole('CUSTOMER')")` |
 | Farmer Studio CRUD & Incoming Order lifecycle | No | No | **Yes** | No | `/api/farmer/**` + strict `farmer.id` ownership checks |
 | Admin KPIs, User activation, Category CRUD, All Orders | No | No | No | **Yes** | `/api/admin/**` + `@PreAuthorize("hasRole('ADMIN')")` |

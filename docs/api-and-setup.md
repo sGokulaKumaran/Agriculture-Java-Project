@@ -1,7 +1,7 @@
 # REST API Matrix, Environment Variables & Testing Guide
 
 > **At a Glance (For Total Beginners):**  
-> Every screen in React calls one of the **REST API endpoints** below on `http://localhost:8080/api`. Every JSON reply follows the exact same wrapper format ([`ApiResponse<T>`](file:///e:/My%20projects/Agriculture%20College%20Project/Agriculture-Java-Project/backend/src/main/java/com/app/agriven/dto/response/ApiResponse.java)):
+> Every screen in React calls one of the **REST API endpoints** below on `http://localhost:8080/api`. Every JSON reply follows the exact same wrapper format ([`ApiResponse<T>`](../backend/src/main/java/com/app/agriven/dto/response/ApiResponse.java)):
 > ```json
 > {
 >   "success": true,
