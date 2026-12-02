@@ -65,7 +65,7 @@ POST /api/farmer/products  [Requires ROLE_FARMER]
        └─ ProductServiceImpl.createProduct(auth.getName(), request)
             ├─ UserRepository.findByEmailIgnoreCase(farmerEmail)
             ├─ CategoryRepository.findById(request.getCategoryId())
-            ├─ TextUtils.trimToNull(name, unit, description, imageUrl)
+            ├─ Trims name & unit (.trim()) and optional description/imageUrl (TextUtils.trimToNull)
             ├─ Sets available = (request.getAvailable() != null ? request.getAvailable() : qty > 0) && qty > 0
             ├─ ProductRepository.save(product)
             └─ Returns 201 Created ApiResponse<ProductResponse>
@@ -110,8 +110,8 @@ POST /api/orders/checkout  [Requires ROLE_CUSTOMER, @Transactional]
             ├─ For each Farmer group:
             │    ├─ Creates Order ("VH-...", status=PLACED, paymentMethod, paymentStatus=PAID if ONLINE_SIMULATED else PENDING)
             │    ├─ Creates OrderItem snapshots (productName, unit, unitPrice, quantity, lineTotal)
-            │    └─ Deducts stock on locked Product (sets available=false if remaining == 0)
-            ├─ OrderRepository.saveAll(createdOrders)
+            │    ├─ Deducts stock on locked Product (sets available=false if remaining == 0)
+            │    └─ Persists via OrderRepository.save(order)
             ├─ Clears Cart items + CartRepository.save(cart)
             └─ Returns 201 Created ApiResponse<List<OrderResponse>>
 ```
@@ -163,9 +163,9 @@ PATCH /api/admin/products/{id}/availability
 | Java Exception Thrown | Triggered When | HTTP Status | Returned JSON Body Shape |
 | :--- | :--- | :--- | :--- |
 | `MethodArgumentNotValidException` | `@Valid` fails on Request DTO | **`400`** | `{"success":false,"message":"Validation failed","fieldErrors":{"field":"reason"}}` |
-| `BadRequestException` / `IllegalArgumentException` | Duplicate email, low stock, invalid order transition, ownership fail, referenced delete | **`400`** | `{"success":false,"message":"..."}` *(plus `@Transactional` rollback)* |
+| `BadRequestException` / `IllegalArgumentException` | Duplicate email, low stock, invalid order transition, referenced delete | **`400`** | `{"success":false,"message":"..."}` *(plus `@Transactional` rollback)* |
 | `CustomAuthException` / `BadCredentialsException` / `DisabledException` | Wrong login password, disabled account (`active=false`), expired/bad JWT | **`401`** | `{"success":false,"message":"..."}` |
-| `AccessDeniedException` | Wrong role hits `@PreAuthorize` | **`403`** | `{"success":false,"message":"You do not have permission to perform this action"}` *(filter-chain denials in `SecurityConfig` return `"Access denied"`)* |
+| `AccessDeniedException` | Wrong role (`@PreAuthorize`) or ownership check failure | **`403`** | `{"success":false,"message":"You do not have permission to perform this action"}` *(filter-chain denials in `SecurityConfig` return `"Access denied"`)* |
 | `ResourceNotFoundException` | Requested User, Category, Product, or Order ID missing | **`404`** | `{"success":false,"message":"... not found"}` |
 | `DataIntegrityViolationException` | DB unique/FK constraint conflict | **`409`** | `{"success":false,"message":"Operation conflicts with existing records"}` |
 | `Exception` (catch-all) | Unexpected bug | **`500`** | `{"success":false,"message":"Unexpected server error..."}` *(logged via Slf4j)* |

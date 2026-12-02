@@ -237,7 +237,7 @@ $env:DB_PASSWORD="YOUR_PG_PASSWORD"
 ## Step 5: Install Frontend Libraries & Run in VS Code
 
 1. Open the **root** `Agriculture-Java-Project/` folder in **VS Code** (`code .`).
-2. Open the integrated terminal (<kbd>Ctrl</kbd> + <kbd>`</kbd>) and install React/Vite packages:
+2. Open the integrated terminal (<kbd>Ctrl</kbd> + <kbd>&#96;</kbd>) and install React/Vite packages:
    ```bash
    cd frontend
    npm install

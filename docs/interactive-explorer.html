@@ -12,7 +12,6 @@
       --muted: #57534e;
       --border: #d6d3d1;
       --brand: #166534;
-      --brand-bright: #22c55e;
       --brand-light: #dcfce7;
       --accent: #0284c7;
       --accent-light: #e0f2fe;
@@ -94,19 +93,19 @@
       width: 0%;
       border-radius: 999px;
       background: repeating-linear-gradient(
-        -55deg,
-        #166534,
+        -45deg,
+        #166534 0px,
         #166534 10px,
         #22c55e 10px,
         #22c55e 20px
       );
-      background-size: 28px 28px;
+      background-size: 28.284px 28.284px;
       animation: flowMove 0.9s linear infinite;
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes flowMove {
       from { background-position: 0 0; }
-      to { background-position: 28px 0; }
+      to { background-position: 28.284px 0; }
     }
     @keyframes activePulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45), 0 6px 18px rgba(22, 101, 52, 0.16); }
@@ -278,7 +277,7 @@
             title: 'OrderServiceImpl + OrderLifecycleHelper',
             file: 'backend/src/main/java/com/app/agriven/service/impl/OrderServiceImpl.java',
             analogy: 'Locking each farmer bin while packing boxes so two shoppers never buy the last kilogram simultaneously.',
-            calls: 'cartRepository.findWithItemsByCustomerId -> orderLifecycleHelper.lockAndRefreshProduct -> orderRepository.saveAll',
+            calls: 'cartRepository.findWithItemsByCustomerId -> orderLifecycleHelper.lockAndRefreshProduct -> orderRepository.save',
             details: '@Transactional locks products in sorted productId order (preventing deadlocks), groups cart items into LinkedHashMap by farmer.id, generates shared checkoutBatchId (BATCH-...) and unique VH-... order numbers, sets PAID for ONLINE_SIMULATED or PENDING for COD, deducts stock, and clears cart.',
             codeTitle: 'PESSIMISTIC_WRITE + Split Logic',
             code: `// Locked row read + fresh DB quantity check\nProduct product = orderLifecycleHelper.lockAndRefreshProduct(cartItem.getProduct().getId());\nfreshProducts.put(product.getId(), product);\nitemsByFarmer\n    .computeIfAbsent(product.getFarmer().getId(), k -> new ArrayList<>())\n    .add(cartItem);`
@@ -291,7 +290,7 @@
             calls: 'SELECT ... FOR UPDATE -> UPDATE products -> INSERT INTO orders / order_items -> DELETE FROM cart_items',
             details: 'If any item fails availability or stock checks, BadRequestException rolls back the entire transaction cleanly. Otherwise commits and returns List<OrderResponse> JSON to React.',
             codeTitle: '201 Created JSON Response',
-            code: `{\n  "success": true,\n  "message": "Orders placed successfully",\n  "data": [\n    {\n      "orderNumber": "VH-4BA7F2F453FC",\n      "checkoutBatchId": "BATCH-D7492E0F26A8",\n      "status": "PLACED",\n      "paymentStatus": "PAID"\n    }\n  ]\n}`
+            code: `{\n  "success": true,\n  "message": "Order placed successfully",\n  "data": [\n    {\n      "orderNumber": "VH-4BA7F2F453FC",\n      "checkoutBatchId": "BATCH-D7492E0F26A8",\n      "status": "PLACED",\n      "paymentStatus": "PAID"\n    }\n  ]\n}`
           }
         ]
       },
@@ -389,7 +388,7 @@
             title: 'LoginPage.tsx -> AuthContext.login()',
             file: 'frontend/src/pages/LoginPage.tsx + AuthContext.tsx',
             analogy: 'Showing your ID card at check-in and getting a time-stamped entry pass.',
-            calls: 'AuthContext.login(email, password) -> authApi.login() -> resolvePostLoginPath(role, from)',
+            calls: 'AuthContext.login(payload) -> authApi.login(payload) -> resolvePostLoginPath(role, from)',
             details: 'Saves token under localStorage key "vayalhub_token" and user JSON under "vayalhub_user", increments sessionEpochRef to cancel any stale profile syncs, and redirects by role.',
             codeTitle: 'POST /api/auth/login',
             code: `{ "email": "customer@vayalhub.com", "password": "Customer@123" }`
