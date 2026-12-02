@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="VayalHub Full-Stack Agriculture Marketplace Ecosystem">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f291e"/>
+      <stop offset="55%" stop-color="#173d2d"/>
+      <stop offset="100%" stop-color="#1e4d37"/>
+    </linearGradient>
+    <linearGradient id="hubGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#226847"/>
+      <stop offset="100%" stop-color="#14452e"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#04150d" flood-opacity="0.45"/>
+    </filter>
+    <style>
+      .title { font: 800 28px 'Segoe UI', system-ui, sans-serif; fill: #fdfcf7; letter-spacing: 0.4px; }
+      .sub { font: 500 13.5px 'Segoe UI', system-ui, sans-serif; fill: #bbf7d0; }
+      .cardTitle { font: 700 14px 'Segoe UI', system-ui, sans-serif; fill: #14532d; }
+      .cardMeta { font: 500 11px 'Segoe UI', system-ui, sans-serif; fill: #44403c; }
+      .hubTitle { font: 700 15px 'Segoe UI', system-ui, sans-serif; fill: #ffffff; }
+      .hubSub { font: 500 11px 'Segoe UI', system-ui, sans-serif; fill: #dcfce7; }
+      .badgeTxt { font: 700 10.5px 'Segoe UI', system-ui, sans-serif; fill: #fef3c7; }
+      .flowLabel { font: 600 10.5px 'Segoe UI', system-ui, sans-serif; fill: #fde68a; }
+      @keyframes floatY {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.35; r: 54; }
+        50% { opacity: 0.75; r: 62; }
+      }
+      @keyframes dashFlow {
+        to { stroke-dashoffset: -28; }
+      }
+      .floatSlow { animation: floatY 4.5s ease-in-out infinite; }
+      .floatSlowDelay { animation: floatY 4.5s ease-in-out 1.4s infinite; }
+      .ringPulse { animation: pulseGlow 3s ease-in-out infinite; }
+      .stream { stroke-dasharray: 8 6; animation: dashFlow 1.2s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Canvas & Subtle Field Contour Lines -->
+  <rect width="960" height="360" rx="18" fill="url(#heroBg)"/>
+  <path d="M0 305 Q 240 270 480 300 T 960 285 L 960 360 L 0 360 Z" fill="#123224" opacity="0.7"/>
+  <path d="M0 328 Q 320 300 640 326 T 960 315 L 960 360 L 0 360 Z" fill="#0d261b" opacity="0.85"/>
+
+  <!-- Header Brand -->
+  <g transform="translate(36, 30)">
+    <rect x="0" y="2" width="42" height="42" rx="11" fill="#166534" stroke="#4ade80" stroke-width="1.5"/>
+    <path d="M21 34 V20 M21 23 C14 23 11 16 14 11 C19 11 21 16 21 20 M21 21 C28 20 31 13 27 9 C22 10 21 15 21 20" fill="none" stroke="#86efac" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="56" y="23" class="title">VayalHub</text>
+    <text x="56" y="43" class="sub">Direct Farm-to-Customer Marketplace · Spring Boot 3.4 · React 19 · PostgreSQL 18</text>
+
+    <!-- Live Status Pill -->
+    <g transform="translate(650, 8)">
+      <rect width="238" height="28" rx="14" fill="#14532d" stroke="#22c55e" stroke-width="1"/>
+      <circle cx="16" cy="14" r="4.5" fill="#4ade80">
+        <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <text x="28" y="18" class="badgeTxt">JWT STATELESS · ACID STOCK LOCKS · SPLIT ORDERS</text>
+    </g>
+  </g>
+
+  <!-- Animated Flow Paths -->
+  <!-- Farmer -> Spring Boot -->
+  <path id="pathFarmerToHub" d="M 248 166 C 305 166, 325 186, 376 186" fill="none" stroke="#4ade80" stroke-width="2.5" class="stream"/>
+  <!-- Spring Boot -> Customer -->
+  <path id="pathHubToCustomer" d="M 584 186 C 635 186, 655 160, 712 160" fill="none" stroke="#fbbf24" stroke-width="2.5" class="stream"/>
+  <!-- Hub <-> PostgreSQL -->
+  <path id="pathHubToDb" d="M 480 232 L 480 264" fill="none" stroke="#38bdf8" stroke-width="2.5" class="stream"/>
+  <!-- Admin Monitor -> Hub -->
+  <path id="pathAdminToHub" d="M 712 276 C 655 276, 625 212, 584 212" fill="none" stroke="#c084fc" stroke-width="2" class="stream"/>
+
+  <!-- Animated Data/Produce Packets -->
+  <circle r="5" fill="#86efac">
+    <animateMotion dur="2.2s" repeatCount="indefinite">
+      <mpath href="#pathFarmerToHub"/>
+    </animateMotion>
+  </circle>
+  <circle r="5" fill="#fde047">
+    <animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite">
+      <mpath href="#pathHubToCustomer"/>
+    </animateMotion>
+  </circle>
+  <circle r="4.5" fill="#7dd3fc">
+    <animateMotion dur="1.4s" repeatCount="indefinite">
+      <mpath href="#pathHubToDb"/>
+    </animateMotion>
+  </circle>
+  <circle r="4" fill="#d8b4fe">
+    <animateMotion dur="2.6s" begin="0.4s" repeatCount="indefinite">
+      <mpath href="#pathAdminToHub"/>
+    </animateMotion>
+  </circle>
+
+  <!-- Node 1: Farmer -->
+  <g transform="translate(36, 114)" filter="url(#cardShadow)" class="floatSlow">
+    <rect width="212" height="106" rx="14" fill="#fdfcf7" stroke="#86efac" stroke-width="1.5"/>
+    <rect width="212" height="28" rx="14" fill="#dcfce7"/>
+    <rect y="16" width="212" height="12" fill="#dcfce7"/>
+    <text x="16" y="19" class="cardTitle">Farmer Studio (:5173/farmer)</text>
+    <text x="16" y="48" class="cardMeta">• Lists produce (₹ price &amp; kg/litre)</text>
+    <text x="16" y="66" class="cardMeta">• Live Image URL preview + stock</text>
+    <text x="16" y="84" class="cardMeta">• Confirms &amp; ships split orders</text>
+  </g>
+
+  <!-- Center Hub: Spring Boot API -->
+  <g transform="translate(376, 128)" filter="url(#cardShadow)">
+    <circle cx="104" cy="52" r="56" fill="#22c55e" opacity="0.2" class="ringPulse"/>
+    <rect width="208" height="104" rx="16" fill="url(#hubGrad)" stroke="#4ade80" stroke-width="2"/>
+    <text x="104" y="28" text-anchor="middle" class="hubTitle">Spring Boot 3.4 API</text>
+    <text x="104" y="46" text-anchor="middle" class="hubSub">Embedded Tomcat (:8080)</text>
+    <rect x="16" y="57" width="176" height="34" rx="8" fill="#0d261b" opacity="0.65"/>
+    <text x="104" y="72" text-anchor="middle" class="hubSub">CORS → JwtAuthFilter → Services</text>
+    <text x="104" y="86" text-anchor="middle" class="hubSub">Multi-Farmer Split &amp; Row Locks</text>
+  </g>
+
+  <!-- Bottom Center: PostgreSQL -->
+  <g transform="translate(390, 264)" filter="url(#cardShadow)">
+    <rect width="180" height="62" rx="12" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="90" y="24" text-anchor="middle" class="cardTitle" style="fill:#0c4a6e;">PostgreSQL 18 (vayalhub_db)</text>
+    <text x="90" y="42" text-anchor="middle" class="cardMeta">7 JPA Tables · ACID Transactions</text>
+    <text x="90" y="55" text-anchor="middle" class="cardMeta">PESSIMISTIC_WRITE Stock Locks</text>
+  </g>
+
+  <!-- Node 2: Customer -->
+  <g transform="translate(712, 102)" filter="url(#cardShadow)" class="floatSlowDelay">
+    <rect width="212" height="108" rx="14" fill="#fdfcf7" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect width="212" height="28" rx="14" fill="#fef3c7"/>
+    <rect y="16" width="212" height="12" fill="#fef3c7"/>
+    <text x="16" y="19" class="cardTitle" style="fill:#78350f;">Customer Storefront (:5173)</text>
+    <text x="16" y="48" class="cardMeta">• Browse, search &amp; filter fresh items</text>
+    <text x="16" y="66" class="cardMeta">• Stock-capped Cart &amp; Checkout</text>
+    <text x="16" y="84" class="cardMeta">• COD or Simulated UPI/Card Pay</text>
+  </g>
+
+  <!-- Node 3: Admin -->
+  <g transform="translate(712, 224)" filter="url(#cardShadow)">
+    <rect width="212" height="96" rx="14" fill="#faf5ff" stroke="#c084fc" stroke-width="1.5"/>
+    <rect width="212" height="26" rx="14" fill="#f3e8ff"/>
+    <rect y="14" width="212" height="12" fill="#f3e8ff"/>
+    <text x="16" y="18" class="cardTitle" style="fill:#581c87;">Admin Console (:5173/admin)</text>
+    <text x="16" y="45" class="cardMeta">• Revenue KPIs &amp; user activation</text>
+    <text x="16" y="63" class="cardMeta">• Category CRUD &amp; catalog moderation</text>
+    <text x="16" y="81" class="cardMeta">• Full platform order oversight</text>
+  </g>
+
+  <!-- Flow Captions -->
+  <text x="312" y="156" text-anchor="middle" class="flowLabel">Publish / Ship</text>
+  <text x="648" y="152" text-anchor="middle" class="flowLabel">JSON + Orders</text>
+  <text x="530" y="253" text-anchor="middle" class="flowLabel">SQL / JPA</text>
+  <text x="650" y="264" text-anchor="middle" class="flowLabel" style="fill:#e9d5ff;">Oversight</text>
+</svg>

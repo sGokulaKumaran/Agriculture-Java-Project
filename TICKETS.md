@@ -4,7 +4,7 @@
 - **Spec / Plan Source:** `C:\Users\gokul\.gemini\antigravity\brain\4bf63c66-51ac-4dec-b76f-745d78cfc1a0\implementation_plan.md` & User Project Documentation v1.0
 - **Active Ticket:** `None`
 - **Paused Ticket:** `None`
-- **Next Up:** `T-009`
+- **Next Up:** `None (All Tickets Completed)`
 
 ## Ticket Overview
 
@@ -18,7 +18,7 @@
 | T-006 | `[x]` | Build Frontend API client, Auth/Cart contexts, protected routes, and Auth/Profile UI | T-002 |
 | T-007 | `[x]` | Build Customer Marketplace, Product Details, Cart, Checkout, and Order History UI | T-004, T-006 |
 | T-008 | `[x]` | Build Farmer Dashboard and Admin Dashboard UI | T-005, T-007 |
-| T-009 | `[ ]` | Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs | T-008 |
+| T-009 | `[x]` | Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs | T-008 |
 
 > Status Legend: `[ ]` Pending | `[~]` In Progress | `[x]` Done | `[!]` Revision
 
@@ -162,16 +162,16 @@
 - **Notes:** Completed. Fixed T-008 review items (`ProductFormModal` stock=0 checkbox disable/hint, `maxLength`, empty-category fallback, `type="url"` input with trimmed preview, working Tomatoes preset URL; `FarmerDashboardPage` `BusyTarget`, delete confirm, shared `ORDER_NEXT_STATUSES` transition map, isolated stock refresh, unified out-of-stock/hidden save toast; `AdminCategoriesTab` functional state updater, delete confirm, `onCategoryUpdated` refresh; `AdminDashboardPage` `AdminBusyTarget`, 0-stock visibility toggle guard, delete confirm, isolated refresh, shared `OrderItemsList`, order metadata display), cleaned root `target/`, added `.gitignore` & `.vscode/settings.json`, deduplicated `jarRepositories.xml`, restored `:postgres` DB fallback with optional `.env` import, and verified full-stack Chrome E2E against PostgreSQL 18 + Spring Boot 3.4.4 (`11/11` backend tests pass, `npm run lint` & `npm run build` pass).
 
 ### T-009: Author README.md + docs/*.md suite with animated SVGs and captured app demo GIFs
-- **Status:** `[ ]` Pending
+- **Status:** `[x]` Done
 - **Depends On:** T-008
 - **Context Pointers:**
-  - `README.md`, `docs/tech-stack-and-tools.md`, `docs/architecture.md`, `docs/request-lifecycle.md`, `docs/mechanisms-and-workflows.md`, `docs/api-and-setup.md`
-  - `docs/assets/*.svg`, `docs/assets/*.gif`
+  - `README.md`, `docs/tech-stack-and-tools.md`, `docs/architecture.md`, `docs/folder-and-file-guide.md`, `docs/backend-flow.md`, `docs/frontend-flow.md`, `docs/mechanisms-and-workflows.md`, `docs/request-lifecycle.md`, `docs/fork-and-setup-guide.md`, `docs/api-and-setup.md`, `docs/interactive-explorer.html`
+  - `docs/assets/*.svg`, `docs/assets/*.gif`, `docs/assets/setup/*.png`
 - **Functionality & Scope:**
-  - Create custom animated `.svg` diagrams: `architecture-flow.svg`, `request-lifecycle.svg` (tracing React → Axios → Embedded Tomcat → `JwtAuthFilter` → Controller → Service → JPA → PostgreSQL → UI update), and `order-lifecycle.svg`.
-  - Capture real running-app browser walkthrough frames (Customer flow + Farmer/Admin flow) and convert them via `ffmpeg` into clean GIFs (`demo-customer-flow.gif`, `demo-farmer-admin-flow.gif`).
-  - Write root `README.md` linking clearly to the 5 modular `docs/*.md` documents covering every tool, requirement, architecture diagram, request trace, mechanism, and setup command.
+  - Create custom animated `.svg` diagrams: `hero-vayalhub.svg`, `architecture-flow.svg`, `request-lifecycle.svg`, and `order-lifecycle.svg`, plus browser-interactive `docs/interactive-explorer.html`.
+  - Capture real running-app browser walkthrough frames (Customer flow + Farmer/Admin/Swagger flow) and convert them via `ffmpeg` into clean GIFs (`demo-customer-flow.gif`, `demo-farmer-admin-flow.gif`).
+  - Write root `README.md` linking clearly to 9 modular `docs/*.md` documents covering every tool, requirement, architecture diagram, complete file & function guide, backend & frontend call flows, request trace, mechanism, fork/setup guide with official JetBrains & pgAdmin screenshots, and API reference (and remove duplicate root `REQUEST_FLOW.md`).
 - **Acceptance Criteria:**
-  - All relative links, SVG files, and GIFs exist and render cleanly from root `README.md` and `docs/*.md`.
+  - All relative links, SVG files, setup PNGs, and GIFs exist and render cleanly from root `README.md` and `docs/*.md`.
   - Final full-stack smoke test passes on PostgreSQL (`:8080`) + React (`:5173`) and documentation accurately reflects implemented code and endpoints.
-- **Notes:** Pending.
+- **Notes:** Completed. Created `README.md`, 9 modular `docs/*.md` guides, 4 animated SVGs, `docs/interactive-explorer.html`, 6 official IntelliJ/pgAdmin setup PNGs, and 2 live Chrome `ffmpeg` GIFs; consolidated & removed `REQUEST_FLOW.md`; verified zero broken links/assets, Swagger UI (`200 OK`), live E2E flows, `npm run lint && npm run build`, and `.\mvnw.cmd -B test` (`11/11` pass).

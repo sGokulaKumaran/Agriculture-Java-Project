@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-label="VayalHub Order and Payment Lifecycle State Machine">
+  <defs>
+    <filter id="shOrd" x="-6%" y="-6%" width="112%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+    <style>
+      .t { font: 800 19px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; }
+      .s { font: 500 11.5px 'Segoe UI', system-ui, sans-serif; fill: #475569; }
+      .nodeTitle { font: 700 13px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; }
+      .nodeSub { font: 500 10.5px 'Segoe UI', system-ui, sans-serif; fill: #475569; }
+      .lbl { font: 700 10px 'Segoe UI', system-ui, sans-serif; fill: #15803d; }
+      .lblRed { font: 700 10px 'Segoe UI', system-ui, sans-serif; fill: #b91c1c; }
+      @keyframes moveDash { to { stroke-dashoffset: -22; } }
+      .happyFlow { stroke-dasharray: 6 5; animation: moveDash 1s linear infinite; }
+      .cancelFlow { stroke-dasharray: 5 5; animation: moveDash 1.3s linear infinite; }
+    </style>
+  </defs>
+
+  <rect width="960" height="350" rx="16" fill="#fafaf9" stroke="#d6d3d1"/>
+  <text x="26" y="34" class="t">Order Splitting, Status Transitions &amp; Stock Restoration Lifecycle</text>
+  <text x="26" y="54" class="s">Enforced server-side by OrderServiceImpl &amp; OrderLifecycleHelper, mirrored cleanly in Frontend ORDER_NEXT_STATUSES.</text>
+
+  <!-- Forward Animated Transitions -->
+  <path id="ord1" d="M 192 126 L 260 126" stroke="#16a34a" stroke-width="3" fill="none" class="happyFlow"/>
+  <path id="ord2" d="M 412 126 L 480 126" stroke="#16a34a" stroke-width="3" fill="none" class="happyFlow"/>
+  <path id="ord3" d="M 632 126 L 700 126" stroke="#16a34a" stroke-width="3" fill="none" class="happyFlow"/>
+
+  <!-- Cancel Paths -->
+  <path id="can1" d="M 116 168 C 116 246, 260 256, 338 256" stroke="#ef4444" stroke-width="2.2" fill="none" class="cancelFlow"/>
+  <path id="can2" d="M 336 168 L 390 220" stroke="#ef4444" stroke-width="2.2" fill="none" class="cancelFlow"/>
+
+  <!-- Animated Tokens -->
+  <circle r="4.5" fill="#16a34a"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#ord1"/></animateMotion></circle>
+  <circle r="4.5" fill="#16a34a"><animateMotion dur="1.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#ord2"/></animateMotion></circle>
+  <circle r="4.5" fill="#16a34a"><animateMotion dur="1.2s" begin="0.8s" repeatCount="indefinite"><mpath href="#ord3"/></animateMotion></circle>
+  <circle r="4" fill="#ef4444"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#can1"/></animateMotion></circle>
+
+  <!-- State 1: PLACED -->
+  <g transform="translate(36, 84)" filter="url(#shOrd)">
+    <rect width="156" height="84" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="78" y="26" text-anchor="middle" class="nodeTitle" style="fill:#92400e;">PLACED</text>
+    <text x="78" y="45" text-anchor="middle" class="nodeSub">1 Order per Farmer</text>
+    <text x="78" y="60" text-anchor="middle" class="nodeSub">Shared BATCH-... ID</text>
+    <text x="78" y="74" text-anchor="middle" class="nodeSub">Stock locked &amp; deducted</text>
+  </g>
+  <text x="226" y="114" text-anchor="middle" class="lbl">Farmer/Admin</text>
+
+  <!-- State 2: CONFIRMED -->
+  <g transform="translate(260, 84)" filter="url(#shOrd)">
+    <rect width="152" height="84" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+    <text x="76" y="26" text-anchor="middle" class="nodeTitle" style="fill:#1e40af;">CONFIRMED</text>
+    <text x="76" y="46" text-anchor="middle" class="nodeSub">Farmer accepted</text>
+    <text x="76" y="61" text-anchor="middle" class="nodeSub">Customer cancel locked</text>
+  </g>
+  <text x="446" y="114" text-anchor="middle" class="lbl">Farmer/Admin</text>
+
+  <!-- State 3: SHIPPED -->
+  <g transform="translate(480, 84)" filter="url(#shOrd)">
+    <rect width="152" height="84" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="76" y="26" text-anchor="middle" class="nodeTitle" style="fill:#5b21b6;">SHIPPED</text>
+    <text x="76" y="46" text-anchor="middle" class="nodeSub">Produce dispatched</text>
+    <text x="76" y="61" text-anchor="middle" class="nodeSub">In transit to buyer</text>
+  </g>
+  <text x="666" y="114" text-anchor="middle" class="lbl">Farmer/Admin</text>
+
+  <!-- State 4: DELIVERED -->
+  <g transform="translate(700, 84)" filter="url(#shOrd)">
+    <rect width="224" height="84" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="112" y="26" text-anchor="middle" class="nodeTitle" style="fill:#166534;">DELIVERED (Terminal)</text>
+    <text x="112" y="46" text-anchor="middle" class="nodeSub">Order fulfilled completely</text>
+    <text x="112" y="62" text-anchor="middle" class="nodeSub" style="fill:#15803d;font-weight:700;">COD Payment: PENDING → PAID</text>
+  </g>
+
+  <!-- Cancelled Box -->
+  <g transform="translate(338, 220)" filter="url(#shOrd)">
+    <rect width="276" height="92" rx="12" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+    <text x="138" y="26" text-anchor="middle" class="nodeTitle" style="fill:#991b1b;">CANCELLED (Terminal)</text>
+    <text x="138" y="45" text-anchor="middle" class="nodeSub">Customer can cancel only while PLACED</text>
+    <text x="138" y="61" text-anchor="middle" class="nodeSub">Farmer/Admin can cancel PLACED or CONFIRMED</text>
+    <text x="138" y="78" text-anchor="middle" class="lblRed">→ Acquires product row locks &amp; restores stock + visibility</text>
+  </g>
+  <text x="200" y="268" text-anchor="middle" class="lblRed">Customer Cancel</text>
+
+  <!-- Payment Modes Info Card -->
+  <g transform="translate(650, 220)" filter="url(#shOrd)">
+    <rect width="274" height="92" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="16" y="26" class="nodeTitle">Payment Modes at Checkout</text>
+    <text x="16" y="48" class="nodeSub">• <tspan font-weight="700">COD</tspan>: Created with PaymentStatus = PENDING</text>
+    <text x="16" y="64" class="nodeSub">  (Auto-marks PAID when order reaches DELIVERED)</text>
+    <text x="16" y="81" class="nodeSub">• <tspan font-weight="700">ONLINE_SIMULATED</tspan>: UPI/Card modal → PAID</text>
+  </g>
+</svg>

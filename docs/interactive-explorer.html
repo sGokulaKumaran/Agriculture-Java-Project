@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VayalHub Interactive Architecture &amp; Flow Explorer</title>
+  <style>
+    :root {
+      --bg: #f6f8f4;
+      --surface: #ffffff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --border: #d6d3d1;
+      --brand: #166534;
+      --brand-light: #dcfce7;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --warn: #b45309;
+      --warn-light: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(120deg, #0f291e, #166534);
+      color: #fff;
+      padding: 24px 32px;
+      border-bottom: 3px solid #4ade80;
+    }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; color: #bbf7d0; font-size: 14px; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .controls .desc { font-size: 14px; color: var(--muted); }
+    .step-controls { display: flex; gap: 8px; }
+    .action-btn {
+      background: #1c1917;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .action-btn.primary { background: var(--brand); }
+    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .node {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .node:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .node.active {
+      border-color: var(--brand);
+      background: var(--brand-light);
+      box-shadow: 0 6px 18px rgba(22, 101, 52, 0.16);
+    }
+    .node .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .node.active .badge { background: var(--brand); color: #fff; }
+    .node h3 { margin: 0 0 4px; font-size: 14px; }
+    .node p { margin: 0; font-size: 12px; color: var(--muted); }
+    .inspector {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .inspector { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 18px; color: var(--brand); }
+    .meta-row {
+      margin: 8px 0;
+      font-size: 13.5px;
+      padding: 8px 12px;
+      background: #fafaf9;
+      border-radius: 8px;
+      border-left: 3px solid var(--brand);
+    }
+    .meta-row strong { display: block; font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    code, pre {
+      font-family: Consolas, 'Cascadia Code', monospace;
+      font-size: 12.5px;
+    }
+    pre {
+      background: #1c1917;
+      color: #f5f5f4;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 10px 0 0;
+    }
+    .analogy {
+      background: var(--warn-light);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VayalHub Interactive Flow Explorer</h1>
+    <p>Click any workflow below, then click each step card (or press Next Step) to trace exact files, called functions, and JSON/SQL behavior.</p>
+  </header>
+
+  <main class="container">
+    <div class="tabs" id="flowTabs"></div>
+
+    <div class="controls">
+      <div class="desc" id="flowSummary"></div>
+      <div class="step-controls">
+        <button class="action-btn" id="prevBtn">← Previous Step</button>
+        <button class="action-btn primary" id="nextBtn">Next Step →</button>
+      </div>
+    </div>
+
+    <div class="pipeline" id="pipelineNodes"></div>
+
+    <div class="inspector">
+      <section class="panel" id="detailPanel"></section>
+      <section class="panel" id="payloadPanel"></section>
+    </div>
+  </main>
+
+  <script>
+    const FLOWS = [
+      {
+        id: 'checkout',
+        label: '1. Customer Checkout (Multi-Farmer Split)',
+        summary: 'Traces clicking "Place Order" from React CheckoutPage down to PESSIMISTIC_WRITE DB row locks and split Order rows.',
+        steps: [
+          {
+            layer: 'React Page',
+            title: 'CheckoutPage.tsx',
+            file: 'frontend/src/pages/CheckoutPage.tsx',
+            analogy: 'Like filling out a delivery slip at the farm store counter and choosing Cash or UPI.',
+            calls: 'CheckoutPage.handleSubmit() -> SimulatedPaymentModal (if ONLINE_SIMULATED) -> orderApi.checkout(payload)',
+            details: 'Validates shippingAddress & contactPhone, groups cart items visually by farmerId so shoppers see multi-farm splits beforehand, then calls orderApi.checkout(). After success, calls refreshCart() and swaps to OrderConfirmationView.',
+            codeTitle: 'UI -> API Call',
+            code: `const created = await orderApi.checkout({\n  paymentMethod: "ONLINE_SIMULATED",\n  shippingAddress: "12 MG Road, Coimbatore",\n  contactPhone: "9876543210"\n});\nawait refreshCart();`
+          },
+          {
+            layer: 'Axios Client',
+            title: 'orderApi.ts & client.ts',
+            file: 'frontend/src/api/orderApi.ts + client.ts',
+            analogy: 'The courier envelope attaching your security wristband (JWT token) before mailing the request.',
+            calls: 'apiClient.post("/orders/checkout", payload) -> Request Interceptor injects Authorization: Bearer <token>',
+            details: 'client.ts reads localStorage.getItem("vayalhub_token") and attaches the Bearer header automatically. If a 401 returns, client.ts dispatches UNAUTHORIZED_EVENT.',
+            codeTitle: 'HTTP Request Sent to :8080',
+            code: `POST http://localhost:8080/api/orders/checkout\nOrigin: http://localhost:5173\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9...\nContent-Type: application/json`
+          },
+          {
+            layer: 'Security Filter',
+            title: 'CorsConfig + JwtAuthFilter + SecurityConfig',
+            file: 'backend/src/main/java/com/app/agriven/security/JwtAuthFilter.java',
+            analogy: 'Building security checking your visitor badge signature and verifying you have ROLE_CUSTOMER.',
+            calls: 'JwtUtil.isTokenValid(token) -> JwtUtil.extractEmail(token) -> UserDetailsServiceImpl.loadUserByUsername(email)',
+            details: 'CorsConfig validates origin http://localhost:5173. JwtAuthFilter validates HMAC-SHA256 JWT and populates SecurityContextHolder. SecurityConfig + @PreAuthorize("hasRole(\'CUSTOMER\')") verify role access.',
+            codeTitle: 'Security Verification',
+            code: `// Authenticated principal set in Spring SecurityContext:\nUsernamePasswordAuthenticationToken(\n  email = "customer@vayalhub.com",\n  authorities = ["ROLE_CUSTOMER"]\n)`
+          },
+          {
+            layer: 'REST Controller',
+            title: 'OrderController.checkout()',
+            file: 'backend/src/main/java/com/app/agriven/controller/OrderController.java',
+            analogy: 'The front-desk coordinator verifying the form is filled properly before handing it to operations.',
+            calls: '@Valid OrderRequest check -> orderService.checkout(auth.getName(), request)',
+            details: 'Jackson deserializes JSON into OrderRequest and Jakarta @Valid verifies @NotBlank / @NotNull fields. Delegates to OrderService interface and returns HTTP 201 ApiResponse.ok(...).',
+            codeTitle: 'Controller Signature',
+            code: `@PostMapping("/orders/checkout")\n@PreAuthorize("hasRole('CUSTOMER')")\npublic ResponseEntity<ApiResponse<List<OrderResponse>>> checkout(\n    Authentication auth,\n    @Valid @RequestBody OrderRequest request)`
+          },
+          {
+            layer: 'Service + Row Locks',
+            title: 'OrderServiceImpl + OrderLifecycleHelper',
+            file: 'backend/src/main/java/com/app/agriven/service/impl/OrderServiceImpl.java',
+            analogy: 'Locking each farmer bin while packing boxes so two shoppers never buy the last kilogram simultaneously.',
+            calls: 'cartRepository.findWithItemsByCustomerId -> orderLifecycleHelper.lockAndRefreshProduct -> orderRepository.saveAll',
+            details: '@Transactional locks products in sorted productId order (preventing deadlocks), groups cart items by farmer.id, generates shared checkoutBatchId (BATCH-...) and unique VH-... order numbers, sets PAID for ONLINE_SIMULATED or PENDING for COD, deducts stock, and clears cart.',
+            codeTitle: 'PESSIMISTIC_WRITE + Split Logic',
+            code: `// Locked row read + fresh DB quantity check\nProduct p = orderLifecycleHelper.lockAndRefreshProduct(item.getProduct().getId());\nMap<Long, List<CartItem>> byFarmer = items.stream()\n    .collect(Collectors.groupingBy(ci -> ci.getProduct().getFarmer().getId()));`
+          },
+          {
+            layer: 'PostgreSQL',
+            title: 'orders, order_items, products, cart_items',
+            file: 'vayalhub_db (PostgreSQL 18)',
+            analogy: 'The permanent accounting vault committing all rows together or rolling back everything on any error.',
+            calls: 'SELECT ... FOR UPDATE -> UPDATE products -> INSERT INTO orders / order_items -> DELETE FROM cart_items',
+            details: 'If any item fails availability or stock checks, BadRequestException rolls back the entire transaction cleanly. Otherwise commits and returns List<OrderResponse> JSON to React.',
+            codeTitle: '201 Created JSON Response',
+            code: `{\n  "success": true,\n  "message": "Orders placed successfully",\n  "data": [\n    {\n      "orderNumber": "VH-4BA7F2F453FC",\n      "checkoutBatchId": "BATCH-D7492E0F26A8",\n      "status": "PLACED",\n      "paymentStatus": "PAID"\n    }\n  ]\n}`
+          }
+        ]
+      },
+      {
+        id: 'farmer-product',
+        label: '2. Farmer Publish Product (Live Preview)',
+        summary: 'Shows how FarmerDashboardPage & ProductFormModal validate stock/URLs and persist a new farm listing.',
+        steps: [
+          {
+            layer: 'UI Modal',
+            title: 'ProductFormModal.tsx',
+            file: 'frontend/src/components/farmer/ProductFormModal.tsx',
+            analogy: 'A farmer filling out a stall board card while seeing a live preview of their crop photo.',
+            calls: 'handleSubmit() -> catalogApi.createProduct(payload) -> onSaved(saved, isEdit)',
+            details: 'Disables availability toggle with an inline warning when stock <= 0, enforces maxLength matching backend ProductRequest, validates Image URL input (type="url") and renders live <ProductImage src={imageUrl.trim()} />.',
+            codeTitle: 'Validated Form Payload',
+            code: `{\n  "name": "E2E Organic Spinach",\n  "categoryId": 1,\n  "price": 55,\n  "unit": "kg",\n  "availableQuantity": 30,\n  "imageUrl": "https://images.unsplash.com/...",\n  "available": true\n}`
+          },
+          {
+            layer: 'API + Auth',
+            title: 'catalogApi & ROLE_FARMER Guard',
+            file: 'frontend/src/api/catalogApi.ts + SecurityConfig.java',
+            analogy: 'Verifying the user holds a verified Farmer permit before adding items to the shelf.',
+            calls: 'apiClient.post("/farmer/products", payload) -> SecurityConfig (/api/farmer/** -> hasRole("FARMER"))',
+            details: 'Axios injects the farmer JWT. Spring Security verifies ROLE_FARMER both in SecurityConfig URL rules and controller routing.',
+            codeTitle: 'Endpoint Contract',
+            code: `POST /api/farmer/products\nAuthorization: Bearer <farmer_jwt>\nReturns: 201 Created ApiResponse<ProductResponse>`
+          },
+          {
+            layer: 'Controller & Service',
+            title: 'ProductController -> ProductServiceImpl',
+            file: 'backend/src/main/java/com/app/agriven/service/impl/ProductServiceImpl.java',
+            analogy: 'Assigning the product strictly to the logged-in farmer account so no farmer can spoof another farm.',
+            calls: 'ProductController.createProduct -> ProductServiceImpl.createProduct -> TextUtils.trimToNull -> productRepository.save',
+            details: 'Resolves farmer from Authentication.getName(), loads Category by categoryId, trims strings, auto-sets available=false if quantity == 0, saves Product entity, and maps ProductResponse.from(saved).',
+            codeTitle: 'Ownership Binding',
+            code: `User farmer = findUserByEmail(farmerEmail);\nboolean isAvailable = qty > 0 && Boolean.TRUE.equals(req.getAvailable());\nProduct saved = productRepository.save(product);`
+          },
+          {
+            layer: 'State & Toast UI',
+            title: 'FarmerDashboardPage.tsx',
+            file: 'frontend/src/pages/FarmerDashboardPage.tsx',
+            analogy: 'Placing the new card straight onto the farmer dashboard shelf and showing confirmation.',
+            calls: 'handleSavedProduct(saved, false) -> setProducts([saved, ...prev]) -> showToast(...)',
+            details: 'Prepends the saved product into React state immediately without needing a full page reload, and notifies the farmer if the item is hidden due to zero stock.',
+            codeTitle: 'Dashboard State Update',
+            code: `setProducts(prev => [saved, ...prev]);\nshowToast(\`Published \${saved.name}\`, "success");`
+          }
+        ]
+      },
+      {
+        id: 'admin-oversight',
+        label: '3. Admin Analytics & Moderation',
+        summary: 'Traces AdminDashboardPage tabs, stats aggregation, safe category delete guards, and order overrides.',
+        steps: [
+          {
+            layer: 'Dashboard Load',
+            title: 'AdminDashboardPage.tsx',
+            file: 'frontend/src/pages/AdminDashboardPage.tsx',
+            analogy: 'The marketplace control tower opening all 5 monitoring panels at once.',
+            calls: 'Promise.all([adminApi.getStats(), adminApi.getUsers(), catalogApi.getCategories(), adminApi.getProducts(), adminApi.getOrders()])',
+            details: 'ProtectedRoute rejects non-ADMIN accounts before loading. Uses typed AdminBusyTarget to isolate button loading states and disables "Enable" on 0-stock products.',
+            codeTitle: 'Parallel Dashboard Fetch',
+            code: `const [stats, users, cats, prods, orders] = await Promise.all([\n  adminApi.getStats(), adminApi.getUsers(), ...]);`
+          },
+          {
+            layer: 'RBAC Barrier',
+            title: 'AdminController (@PreAuthorize ADMIN)',
+            file: 'backend/src/main/java/com/app/agriven/controller/AdminController.java',
+            analogy: 'Master admin vault gate checking ADMIN clearance at class and filter-chain levels.',
+            calls: 'GET /api/admin/stats, PATCH /users/{id}/status, POST/PUT/DELETE /categories, PATCH /orders/{id}/status',
+            details: 'Exposes 11 endpoints covering KPI stats, user disable/activate, category CRUD, product visibility/removal, and admin order lifecycle intervention.',
+            codeTitle: 'AdminStatsResponse Shape',
+            code: `{\n  "totalUsers": 3, "totalFarmers": 1, "totalCustomers": 1,\n  "totalProducts": 8, "totalOrders": 1,\n  "totalSales": 230.00,\n  "ordersByStatus": { "PLACED": 0, "SHIPPED": 1 }\n}`
+          },
+          {
+            layer: 'Integrity Guards',
+            title: 'AdminServiceImpl & Repositories',
+            file: 'backend/src/main/java/com/app/agriven/service/impl/AdminServiceImpl.java',
+            analogy: 'Safety interlocks stopping accidental deletion of a category that still holds live farm crops.',
+            calls: 'deleteCategory -> countByCategoryId | deleteProduct -> isReferencedInOrders/Carts | updateOrderStatus -> findByIdForUpdate',
+            details: 'Prevents disabling ADMIN accounts, blocks deleting in-use categories/products (or returns 409 Conflict via GlobalExceptionHandler), and uses OrderLifecycleHelper on order status changes.',
+            codeTitle: 'Delete Safety Check',
+            code: `if (productRepository.isReferencedInOrders(id) ||\n    productRepository.isReferencedInCarts(id)) {\n  throw new BadRequestException("Cannot delete referenced product");\n}`
+          }
+        ]
+      },
+      {
+        id: 'auth-guard',
+        label: '4. JWT Login & Session Protection',
+        summary: 'Traces Demo/Form Login -> BCrypt check -> JwtUtil HS256 signing -> AuthContext & CartContext auto-sync.',
+        steps: [
+          {
+            layer: 'Login Form',
+            title: 'LoginPage.tsx -> AuthContext.login()',
+            file: 'frontend/src/pages/LoginPage.tsx + AuthContext.tsx',
+            analogy: 'Showing your ID card at check-in and getting a time-stamped entry pass.',
+            calls: 'AuthContext.login(email, password) -> authApi.login() -> resolvePostLoginPath(role, from)',
+            details: 'Saves token under localStorage key "vayalhub_token" and user JSON under "vayalhub_user", increments sessionEpochRef to cancel any stale profile syncs, and redirects by role.',
+            codeTitle: 'POST /api/auth/login',
+            code: `{ "email": "customer@vayalhub.com", "password": "Customer@123" }`
+          },
+          {
+            layer: 'Password & JWT',
+            title: 'AuthServiceImpl + JwtUtil',
+            file: 'backend/src/main/java/com/app/agriven/service/impl/AuthServiceImpl.java',
+            analogy: 'Comparing hashed passwords via BCrypt and printing a tamper-proof signed JWT ticket.',
+            calls: 'AuthenticationManager.authenticate() -> UserDetailsServiceImpl -> JwtUtil.generateToken(email, role)',
+            details: 'Verifies user.active == true and BCrypt hash match, then signs JWT with HS256 using app.jwt.secret (24h expiration by default).',
+            codeTitle: 'JwtResponse Data',
+            code: `{\n  "token": "eyJhbGciOiJIUzI1NiJ9...",\n  "tokenType": "Bearer",\n  "user": { "id": 3, "role": "CUSTOMER", "name": "Divya Krishnan" }\n}`
+          },
+          {
+            layer: 'Auto Cart Sync',
+            title: 'CartContext & Global 401 Handler',
+            file: 'frontend/src/context/CartContext.tsx + client.ts',
+            analogy: 'Automatically pulling the shopper basket when a Customer enters, and clearing it on logout/expiry.',
+            calls: 'CartContext effect on user.id -> cartApi.getCart() | client.ts 401 -> UNAUTHORIZED_EVENT -> clearSession()',
+            details: 'Uses requestSeqRef so slow old cart requests never overwrite fresh cart state after logout or rapid account switching.',
+            codeTitle: 'Sequence Guard Pattern',
+            code: `const seq = ++requestSeqRef.current;\nconst data = await cartApi.getCart();\nif (seq === requestSeqRef.current) setCart(data);`
+          }
+        ]
+      }
+    ];
+
+    let activeFlowIdx = 0;
+    let activeStepIdx = 0;
+
+    const tabsEl = document.getElementById('flowTabs');
+    const summaryEl = document.getElementById('flowSummary');
+    const nodesEl = document.getElementById('pipelineNodes');
+    const detailEl = document.getElementById('detailPanel');
+    const payloadEl = document.getElementById('payloadPanel');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function render() {
+      const flow = FLOWS[activeFlowIdx];
+      const step = flow.steps[activeStepIdx];
+
+      tabsEl.innerHTML = '';
+      FLOWS.forEach((f, idx) => {
+        const b = document.createElement('button');
+        b.className = 'tab-btn' + (idx === activeFlowIdx ? ' active' : '');
+        b.textContent = f.label;
+        b.onclick = () => { activeFlowIdx = idx; activeStepIdx = 0; render(); };
+        tabsEl.appendChild(b);
+      });
+
+      summaryEl.textContent = flow.summary;
+      prevBtn.disabled = activeStepIdx === 0;
+      nextBtn.disabled = activeStepIdx === flow.steps.length - 1;
+
+      nodesEl.innerHTML = '';
+      flow.steps.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.className = 'node' + (idx === activeStepIdx ? ' active' : '');
+        card.innerHTML = `<span class="badge">Step ${idx + 1} · ${s.layer}</span><h3>${s.title}</h3><p>${s.file.split('/').pop()}</p>`;
+        card.onclick = () => { activeStepIdx = idx; render(); };
+        nodesEl.appendChild(card);
+      });
+
+      detailEl.innerHTML = `
+        <h2>Step ${activeStepIdx + 1}: ${step.title}</h2>
+        <div class="analogy"><strong>Plain-English Analogy:</strong> ${step.analogy}</div>
+        <div class="meta-row"><strong>Source File</strong><code>${step.file}</code></div>
+        <div class="meta-row"><strong>Function Call Chain</strong><code>${step.calls}</code></div>
+        <p style="margin-top:12px;font-size:14px;">${step.details}</p>
+      `;
+
+      payloadEl.innerHTML = `
+        <h2>${step.codeTitle}</h2>
+        <p style="margin:0;font-size:13px;color:var(--muted);">What executes or travels across this layer:</p>
+        <pre><code>${step.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+      `;
+    }
+
+    prevBtn.onclick = () => { if (activeStepIdx > 0) { activeStepIdx--; render(); } };
+    nextBtn.onclick = () => { if (activeStepIdx < FLOWS[activeFlowIdx].steps.length - 1) { activeStepIdx++; render(); } };
+
+    render();
+  </script>
+</body>
+</html>

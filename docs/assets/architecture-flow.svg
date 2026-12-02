@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="VayalHub Layered Full-Stack Architecture">
+  <defs>
+    <linearGradient id="bgArch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+    <filter id="shArch" x="-6%" y="-6%" width="112%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.1"/>
+    </filter>
+    <style>
+      .h1 { font: 800 20px 'Segoe UI', system-ui, sans-serif; fill: #0f172a; }
+      .h2 { font: 700 13px 'Segoe UI', system-ui, sans-serif; fill: #1e293b; }
+      .sub { font: 500 11px 'Segoe UI', system-ui, sans-serif; fill: #475569; }
+      .tag { font: 700 10px 'Segoe UI', system-ui, sans-serif; fill: #ffffff; }
+      .lbl { font: 600 10.5px 'Segoe UI', system-ui, sans-serif; fill: #166534; }
+      .mono { font: 600 10.5px Consolas, monospace; fill: #334155; }
+      @keyframes streamX { to { stroke-dashoffset: -24; } }
+      .animLine { stroke-dasharray: 6 6; animation: streamX 1s linear infinite; }
+    </style>
+  </defs>
+
+  <rect width="960" height="430" rx="16" fill="url(#bgArch)" stroke="#cbd5e1"/>
+  <text x="28" y="34" class="h1">VayalHub Layered System Architecture</text>
+  <text x="28" y="54" class="sub">Clear separation between Browser SPA (React + TypeScript) and Stateless REST API (Spring Boot 3.4 + PostgreSQL 18)</text>
+
+  <!-- Tier 1: Frontend Container -->
+  <g transform="translate(26, 76)" filter="url(#shArch)">
+    <rect width="264" height="326" rx="14" fill="#ffffff" stroke="#86efac" stroke-width="2"/>
+    <rect width="264" height="32" rx="14" fill="#166534"/>
+    <rect y="18" width="264" height="14" fill="#166534"/>
+    <text x="16" y="21" class="tag">FRONTEND · REACT 19 + VITE (:5173)</text>
+
+    <rect x="16" y="46" width="232" height="58" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+    <text x="26" y="64" class="h2">Pages &amp; Role Dashboards</text>
+    <text x="26" y="80" class="sub">Marketplace, ProductDetails, Cart, Checkout,</text>
+    <text x="26" y="95" class="sub">Orders, FarmerDashboard, AdminDashboard</text>
+
+    <rect x="16" y="114" width="232" height="56" rx="8" fill="#fefce8" stroke="#fde047"/>
+    <text x="26" y="132" class="h2">Guards, Hooks &amp; Shared UI</text>
+    <text x="26" y="148" class="sub">ProtectedRoute, useCustomerCartAction,</text>
+    <text x="26" y="162" class="sub">ProductFormModal, SimulatedPaymentModal</text>
+
+    <rect x="16" y="180" width="232" height="60" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="26" y="198" class="h2">Global State (Context API)</text>
+    <text x="26" y="214" class="sub">AuthContext (localStorage JWT + epoch)</text>
+    <text x="26" y="229" class="sub">CartContext (seq lock) · ToastContext</text>
+
+    <rect x="16" y="250" width="232" height="60" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="26" y="268" class="h2">Axios API Client (src/api/*)</text>
+    <text x="26" y="284" class="mono">client.ts: Authorization Bearer</text>
+    <text x="26" y="299" class="sub">authApi · catalogApi · cartApi · orderApi · adminApi</text>
+  </g>
+
+  <!-- Animated REST Bridge -->
+  <path id="bridgeReq" d="M 290 198 L 366 198" stroke="#16a34a" stroke-width="3" fill="none" class="animLine"/>
+  <path id="bridgeRes" d="M 366 250 L 290 250" stroke="#0284c7" stroke-width="3" fill="none" class="animLine"/>
+  <circle r="4.5" fill="#16a34a"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#bridgeReq"/></animateMotion></circle>
+  <circle r="4.5" fill="#0284c7"><animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite"><mpath href="#bridgeRes"/></animateMotion></circle>
+  <text x="328" y="186" text-anchor="middle" class="lbl">REST JSON</text>
+  <text x="328" y="214" text-anchor="middle" class="sub">+ JWT Bearer</text>
+  <text x="328" y="268" text-anchor="middle" class="lbl" style="fill:#0369a1;">ApiResponse&lt;T&gt;</text>
+
+  <!-- Tier 2: Spring Boot Backend Container -->
+  <g transform="translate(366, 76)" filter="url(#shArch)">
+    <rect width="346" height="326" rx="14" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
+    <rect width="346" height="32" rx="14" fill="#1d4ed8"/>
+    <rect y="18" width="346" height="14" fill="#1d4ed8"/>
+    <text x="16" y="21" class="tag">BACKEND · SPRING BOOT 3.4.4 / TOMCAT (:8080)</text>
+
+    <rect x="16" y="46" width="314" height="58" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+    <text x="26" y="64" class="h2">1. Security &amp; Filter Chain</text>
+    <text x="26" y="80" class="sub">CorsConfig → JwtAuthFilter → JwtUtil (HS256)</text>
+    <text x="26" y="95" class="sub">SecurityConfig URL RBAC + GlobalExceptionHandler</text>
+
+    <rect x="16" y="114" width="314" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="26" y="132" class="h2">2. REST Controllers + @Valid DTOs</text>
+    <text x="26" y="148" class="sub">Auth, User, Category, Product, Cart, Order, Admin</text>
+    <text x="26" y="163" class="sub">Request validation → ApiResponse envelope</text>
+
+    <rect x="16" y="182" width="314" height="68" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="26" y="200" class="h2">3. Services (@Transactional Business Rules)</text>
+    <text x="26" y="216" class="sub">AuthServiceImpl · ProductServiceImpl · CartServiceImpl</text>
+    <text x="26" y="231" class="sub">OrderServiceImpl + OrderLifecycleHelper · AdminServiceImpl</text>
+    <text x="26" y="244" class="sub">Farmer splitting · Stock deduction &amp; restore · Sales stats</text>
+
+    <rect x="16" y="260" width="314" height="52" rx="8" fill="#faf5ff" stroke="#d8b4fe"/>
+    <text x="26" y="278" class="h2">4. Spring Data JPA Repositories &amp; Entities</text>
+    <text x="26" y="294" class="sub">Hibernate ORM · @EntityGraph fetches · PESSIMISTIC_WRITE locks</text>
+  </g>
+
+  <!-- Animated SQL Bridge -->
+  <path id="dbSql" d="M 712 238 L 774 238" stroke="#7c3aed" stroke-width="3" fill="none" class="animLine"/>
+  <circle r="4.5" fill="#7c3aed"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#dbSql"/></animateMotion></circle>
+  <text x="743" y="226" text-anchor="middle" class="lbl" style="fill:#6d28d9;">JDBC / SQL</text>
+
+  <!-- Tier 3: PostgreSQL Container -->
+  <g transform="translate(774, 96)" filter="url(#shArch)">
+    <rect width="160" height="286" rx="14" fill="#ffffff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="160" height="34" rx="14" fill="#6d28d9"/>
+    <rect y="18" width="160" height="16" fill="#6d28d9"/>
+    <text x="80" y="21" text-anchor="middle" class="tag">POSTGRESQL 18 (:5432)</text>
+
+    <text x="16" y="56" class="h2">vayalhub_db Tables</text>
+    <g transform="translate(14, 68)">
+      <rect width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="16" class="mono">1. users</text>
+      <rect y="30" width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="46" class="mono">2. categories</text>
+      <rect y="60" width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="76" class="mono">3. products</text>
+      <rect y="90" width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="106" class="mono">4. carts</text>
+      <rect y="120" width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="136" class="mono">5. cart_items</text>
+      <rect y="150" width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="166" class="mono">6. orders</text>
+      <rect y="180" width="132" height="24" rx="6" fill="#f3e8ff"/><text x="10" y="196" class="mono">7. order_items</text>
+    </g>
+  </g>
+</svg>
