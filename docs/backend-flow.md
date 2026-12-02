@@ -15,10 +15,10 @@
 1. [`AgrivenApplication.main()`](../backend/src/main/java/com/app/agriven/AgrivenApplication.java) boots Spring Boot 3.4.4 & Embedded Tomcat (`:8080`).
 2. `application.properties` loads defaults (`vayalhub_db`, `:8080`, `.env` optional import).
 3. `Hibernate` validates/creates all 7 tables (`spring.jpa.hibernate.ddl-auto=update`).
-4. Spring registers `@Configuration` beans: `CorsConfig`, `JwtConfig`, `SecurityConfig` (creates `BCryptPasswordEncoder` + SecurityFilterChain), and `SwaggerConfig`.
+4. Spring registers `@Configuration` beans: `CorsConfig`, `JwtConfig`, `SecurityConfig` (creates `BCryptPasswordEncoder` + SecurityFilterChain permitting `GET /uploads/**`), `WebMvcConfig` (mounts `${app.upload.dir:uploads}`), and `SwaggerConfig`.
 5. [`DataInitializer.run()`](../backend/src/main/java/com/app/agriven/config/DataInitializer.java) executes inside `@Transactional`:
-   - Ensures default admin (`admin@vayalhub.com`), 7 categories (`Vegetables`, `Fruits`, `Grains`, `Pulses`, `Spices`, `Seeds`, `Others`), demo farmer (`farmer@vayalhub.com` / `"Kaveri Natural Farms"`), and demo customer (`customer@vayalhub.com`) exist.
-   - If `productRepository.count() == 0`, seeds 8 starter products linked to the demo farmer & categories.
+   - Ensures default admin (`admin@vayalhub.com`), 7 categories (`Vegetables`, `Fruits`, `Grains`, `Pulses`, `Spices`, `Seeds`, `Others`), two demo farmers (`farmer@vayalhub.com` / `"Kaveri Natural Farms"` and `anitha.farm@vayalhub.com` / `"Nilgiri Orchard Collective"`), and demo customer (`customer@vayalhub.com`) exist.
+   - Idempotently upserts 22 curated harvest products linked to `/images/products/*.jpg` across both farms (and upgrades older Unsplash starter URLs if present).
 
 ---
 
@@ -30,7 +30,7 @@ POST /api/auth/register
   └─ AuthController.register(@Valid RegisterRequest)
        └─ AuthServiceImpl.register(request)
             ├─ Checks role != ADMIN (throws BadRequestException otherwise)
-            ├─ TextUtils.trimToNull(email/name/phone/address/farmName)
+            ├─ Trims email/name (.trim()) and optional phone/address/farmName (TextUtils.trimToNull)
             ├─ UserRepository.existsByEmailIgnoreCase(email)
             ├─ PasswordEncoder.encode(rawPassword)  [BCrypt]
             ├─ UserRepository.save(User)
@@ -59,6 +59,14 @@ GET /api/products?search=&categoryId=&inStockOnly=true
             ├─ Escapes SQL LIKE wildcards (!, %, _)
             ├─ ProductRepository.searchCatalog(searchPattern, categoryId, availableOnly)  [@EntityGraph]
             └─ Maps each Product → ProductResponse.from(p)
+
+POST /api/farmer/products/image  [Requires ROLE_FARMER, multipart/form-data]
+  └─ ProductController.uploadProductImage(@RequestParam("file") MultipartFile)
+       └─ ImageStorageServiceImpl.storeProductImage(file)
+            ├─ Verifies file non-empty & size <= 5 MB
+            ├─ Detects JPG / PNG / WEBP magic bytes
+            ├─ Writes UUID file to ${app.upload.dir}/products/
+            └─ Returns 201 Created { "imageUrl": "/uploads/products/<uuid>.<ext>" }
 
 POST /api/farmer/products  [Requires ROLE_FARMER]
   └─ ProductController.createProduct(auth, @Valid ProductRequest)
@@ -163,7 +171,8 @@ PATCH /api/admin/products/{id}/availability
 | Java Exception Thrown | Triggered When | HTTP Status | Returned JSON Body Shape |
 | :--- | :--- | :--- | :--- |
 | `MethodArgumentNotValidException` | `@Valid` fails on Request DTO | **`400`** | `{"success":false,"message":"Validation failed","fieldErrors":{"field":"reason"}}` |
-| `BadRequestException` / `IllegalArgumentException` | Duplicate email, low stock, invalid order transition, referenced delete | **`400`** | `{"success":false,"message":"..."}` *(plus `@Transactional` rollback)* |
+| `BadRequestException` / `IllegalArgumentException` / `MissingServletRequestPartException` | Duplicate email, low stock, invalid order transition, referenced delete, missing upload `file` part | **`400`** | `{"success":false,"message":"..."}` *(plus `@Transactional` rollback)* |
+| `MaxUploadSizeExceededException` | Uploaded produce image exceeds `5 MB` multipart limit | **`413`** | `{"success":false,"message":"Image file must be 5 MB or smaller"}` |
 | `CustomAuthException` / `BadCredentialsException` / `DisabledException` | Wrong login password, disabled account (`active=false`), expired/bad JWT | **`401`** | `{"success":false,"message":"..."}` |
 | `AccessDeniedException` | Wrong role (`@PreAuthorize`) or ownership check failure | **`403`** | `{"success":false,"message":"You do not have permission to perform this action"}` *(filter-chain denials in `SecurityConfig` return `"Access denied"`)* |
 | `ResourceNotFoundException` | Requested User, Category, Product, or Order ID missing | **`404`** | `{"success":false,"message":"... not found"}` |

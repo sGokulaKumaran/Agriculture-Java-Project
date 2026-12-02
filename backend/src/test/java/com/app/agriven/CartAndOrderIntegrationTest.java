@@ -187,6 +187,29 @@ class CartAndOrderIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalItems").value(4));
 
+        // Even if stock drops below cart quantity (4 in cart, stock drops to 2), decrementing (3) succeeds while incrementing (5) fails
+        Product p1Snapshot = productRepository.findById(p1Id).orElseThrow();
+        p1Snapshot.setAvailableQuantity(2);
+        productRepository.save(p1Snapshot);
+
+        updateReq.setQuantity(3);
+        mockMvc.perform(put("/api/cart/items/" + item1Id)
+                        .header("Authorization", "Bearer " + customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReq)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalItems").value(3));
+
+        updateReq.setQuantity(5);
+        mockMvc.perform(put("/api/cart/items/" + item1Id)
+                        .header("Authorization", "Bearer " + customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateReq)))
+                .andExpect(status().isBadRequest());
+
+        p1Snapshot.setAvailableQuantity(10);
+        productRepository.save(p1Snapshot);
+
         // Clear cart and re-add p1 to test farmer-initiated cancel from CONFIRMED
         mockMvc.perform(delete("/api/cart")
                         .header("Authorization", "Bearer " + customerToken))

@@ -134,7 +134,7 @@ export function MarketplacePage() {
               : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
           }`}
         >
-          All Produce
+          All Product
         </button>
         {categories.map((cat) => (
           <button

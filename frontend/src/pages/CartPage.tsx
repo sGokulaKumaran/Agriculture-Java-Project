@@ -5,7 +5,7 @@ import { extractErrorMessage } from '../api'
 import { ProductImage } from '../components/ProductImage'
 import { useCart } from '../context/useCart'
 import { useToast } from '../context/useToast'
-import { formatINR } from '../utils/formatters'
+import { formatINR, hasInvalidCartItems } from '../utils/formatters'
 
 export function CartPage() {
   const { cart, loading, updateQuantity, removeItem, clearCart } = useCart()
@@ -14,9 +14,7 @@ export function CartPage() {
   const [busyItemId, setBusyItemId] = useState<number | null>(null)
   const [clearing, setClearing] = useState(false)
 
-  const hasInvalidItems = cart.items.some(
-    (item) => !item.available || item.availableQuantity <= 0 || item.quantity > item.availableQuantity,
-  )
+  const hasInvalidItems = hasInvalidCartItems(cart.items)
 
   const handleQuantityChange = async (itemId: number, nextQty: number) => {
     setBusyItemId(itemId)

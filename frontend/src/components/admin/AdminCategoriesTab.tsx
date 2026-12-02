@@ -102,6 +102,7 @@ export function AdminCategoriesTab({
               id="cat-name"
               type="text"
               required
+              minLength={2}
               maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}

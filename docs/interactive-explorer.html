@@ -303,11 +303,11 @@
             layer: 'UI Modal',
             title: 'ProductFormModal.tsx',
             file: 'frontend/src/components/farmer/ProductFormModal.tsx',
-            analogy: 'A farmer filling out a stall board card while seeing a live preview of their crop photo.',
-            calls: 'handleSubmit() -> catalogApi.createProduct(payload) -> onSaved(saved, isEdit)',
-            details: 'Disables availability toggle with an inline warning when stock <= 0, enforces maxLength matching backend ProductRequest, validates Image URL input (type="url") and renders live <ProductImage src={imageUrl.trim()} />.',
+            analogy: 'A farmer filling out a stall board card, uploading a farm photo or choosing a preset while previewing it live.',
+            calls: 'handleImageFileChange() -> catalogApi.uploadProductImage(); handleSubmit() -> catalogApi.createProduct(payload) -> onSaved(saved, isEdit)',
+            details: 'Supports both local image uploads (JPG/PNG/WEBP <= 5 MB via POST /api/farmer/products/image) and URL/preset paths (/images/products/* or https://...), disables availability when stock <= 0, and renders live <ProductImage src={imageUrl.trim()} />.',
             codeTitle: 'Validated Form Payload',
-            code: `{\n  "name": "E2E Organic Spinach",\n  "categoryId": 1,\n  "price": 55,\n  "unit": "kg",\n  "availableQuantity": 30,\n  "imageUrl": "https://images.unsplash.com/...",\n  "available": true\n}`
+            code: `{\n  "name": "Fresh Garden Pudina Mint",\n  "categoryId": 1,\n  "price": 25,\n  "unit": "pack",\n  "availableQuantity": 40,\n  "imageUrl": "/uploads/products/a4e91c8d9f02.jpg",\n  "available": true\n}`
           },
           {
             layer: 'API + Auth',
@@ -364,7 +364,7 @@
             calls: 'GET /api/admin/stats, PATCH /users/{id}/status, POST/PUT/DELETE /categories, PATCH /orders/{id}/status',
             details: 'Exposes 11 endpoints covering KPI stats, user disable/activate, category CRUD, product visibility/removal, and admin order lifecycle intervention.',
             codeTitle: 'AdminStatsResponse Shape',
-            code: `{\n  "totalUsers": 3, "totalFarmers": 1, "totalCustomers": 1,\n  "totalProducts": 8, "totalOrders": 1,\n  "totalSales": 230.00,\n  "ordersByStatus": { "PLACED": 0, "SHIPPED": 1 }\n}`
+            code: `{\n  "totalUsers": 4, "totalFarmers": 2, "totalCustomers": 1,\n  "totalProducts": 22, "totalOrders": 2,\n  "totalSales": 504.00,\n  "ordersByStatus": { "PLACED": 1, "SHIPPED": 1 }\n}`
           },
           {
             layer: 'Integrity Guards',

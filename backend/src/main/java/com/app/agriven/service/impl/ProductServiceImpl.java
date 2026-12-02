@@ -5,7 +5,6 @@ import com.app.agriven.dto.response.ProductResponse;
 import com.app.agriven.entity.Category;
 import com.app.agriven.entity.Product;
 import com.app.agriven.entity.User;
-import com.app.agriven.exception.BadRequestException;
 import com.app.agriven.exception.ResourceNotFoundException;
 import com.app.agriven.repository.CategoryRepository;
 import com.app.agriven.repository.ProductRepository;
@@ -105,10 +104,7 @@ public class ProductServiceImpl implements ProductService {
         User farmer = findUserByEmail(farmerEmail);
         Product product = findProductWithDetails(productId);
         verifyOwnership(product, farmer);
-        if (productRepository.isReferencedInOrders(productId) || productRepository.isReferencedInCarts(productId)) {
-            throw new BadRequestException("Cannot delete product referenced in carts or orders; disable availability instead");
-        }
-        productRepository.delete(product);
+        ProductGuards.deleteIfUnreferenced(productRepository, product);
     }
 
     private Product findProductWithDetails(Long productId) {

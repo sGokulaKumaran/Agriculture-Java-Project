@@ -165,13 +165,14 @@
 - **Status:** `[x]` Done
 - **Depends On:** T-008
 - **Context Pointers:**
-  - `README.md`, `docs/tech-stack-and-tools.md`, `docs/architecture.md`, `docs/folder-and-file-guide.md`, `docs/backend-flow.md`, `docs/frontend-flow.md`, `docs/mechanisms-and-workflows.md`, `docs/request-lifecycle.md`, `docs/fork-and-setup-guide.md`, `docs/api-and-setup.md`, `docs/interactive-explorer.html`
-  - `docs/assets/*.svg`, `docs/assets/*.gif`, `docs/assets/setup/*.png`
+  - `README.md`, `docs/tech-stack-and-tools.md`, `docs/architecture.md`, `docs/product-catalog-and-images.md`, `docs/folder-and-file-guide.md`, `docs/backend-flow.md`, `docs/frontend-flow.md`, `docs/mechanisms-and-workflows.md`, `docs/request-lifecycle.md`, `docs/fork-and-setup-guide.md`, `docs/api-and-setup.md`, `docs/interactive-explorer.html`
+  - `docs/assets/*.svg`, `docs/assets/*.gif`, `docs/assets/setup/*.png`, `demo-images/*`, `frontend/public/images/products/*`
 - **Functionality & Scope:**
-  - Create custom animated `.svg` diagrams: `hero-vayalhub.svg`, `architecture-flow.svg`, `request-lifecycle.svg`, and `order-lifecycle.svg`, plus browser-interactive `docs/interactive-explorer.html`.
-  - Capture real running-app browser walkthrough frames (Customer flow + Farmer/Admin/Swagger flow) and convert them via `ffmpeg` into clean GIFs (`demo-customer-flow.gif`, `demo-farmer-admin-flow.gif`).
-  - Write root `README.md` linking clearly to 9 modular `docs/*.md` documents covering every tool, requirement, architecture diagram, complete file & function guide, backend & frontend call flows, request trace, mechanism, fork/setup guide with official JetBrains & pgAdmin screenshots, and API reference (and remove duplicate root `REQUEST_FLOW.md`).
+  - Seed 22 verified local agricultural produce products across all 7 categories and 2 demo farms (`farmer@vayalhub.com` *Kaveri Natural Farms* & `anitha.farm@vayalhub.com` *Nilgiri Orchard Collective*), plus farmer local image upload (`POST /api/farmer/products/image`, `ImageStorageServiceImpl`, `WebMvcConfig` `/uploads/**`) and 6 sample files in `demo-images/`.
+  - Create custom animated `.svg` diagrams: product-first `hero-vayalhub.svg`, `system-overview.svg` (in `docs/architecture.md`), overlap-free `architecture-flow.svg`, `request-lifecycle.svg`, and `order-lifecycle.svg`, plus browser-interactive `docs/interactive-explorer.html`.
+  - Capture real running-app browser walkthrough frames (Customer 22-product multi-farmer checkout flow + Farmer upload/dispatch & Admin oversight flow) and convert them via `ffmpeg` into clean GIFs (`demo-customer-flow.gif`, `demo-farmer-admin-flow.gif`).
+  - Write product-first root `README.md` linking clearly to 10 modular `docs/*.md` documents including `docs/product-catalog-and-images.md` covering every image source URL, visual description, catalog copy, complete file & function guide, backend & frontend call flows, fork/setup guide, and 34-endpoint API reference.
 - **Acceptance Criteria:**
-  - All relative links, SVG files, setup PNGs, and GIFs exist and render cleanly from root `README.md` and `docs/*.md`.
-  - Final full-stack smoke test passes on PostgreSQL (`:8080`) + React (`:5173`) and documentation accurately reflects implemented code and endpoints.
-- **Notes:** Completed. Created `README.md`, 9 modular `docs/*.md` guides, 4 animated SVGs, `docs/interactive-explorer.html`, 6 official IntelliJ/pgAdmin setup PNGs, and 2 live Chrome `ffmpeg` GIFs; consolidated & removed `REQUEST_FLOW.md`; verified zero broken links/assets, Swagger UI (`200 OK`), live E2E flows, `npm run lint && npm run build`, and `.\mvnw.cmd -B test` (`11/11` pass).
+  - All relative links, SVG files, setup PNGs, 22 catalog photos, 6 demo-images, and GIFs exist and render cleanly from root `README.md` and `docs/*.md`.
+  - Final full-stack smoke test passes against PostgreSQL + React and documentation accurately reflects implemented code and endpoints.
+- **Notes:** Completed. Delivered verified 22-product seed catalog across 2 farms, multipart JPG/PNG/WEBP image upload (`POST /api/farmer/products/image` & `GET /uploads/**`), `demo-images/` folder, `docs/product-catalog-and-images.md`, product-first `README.md`, overlap-free `hero-vayalhub.svg` + `system-overview.svg` + fixed `architecture-flow.svg`/`order-lifecycle.svg` verified in Chrome, fresh Chrome `ffmpeg` GIFs, zero broken links/SVGs, `npm run lint && npm run build`, and `.\mvnw.cmd -B test` (`12/12` pass).

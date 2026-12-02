@@ -17,7 +17,7 @@ import { useAuth } from '../context/useAuth'
 import { useCart } from '../context/useCart'
 import { useToast } from '../context/useToast'
 import type { CartItem, Order, PaymentMethod } from '../types'
-import { formatINR } from '../utils/formatters'
+import { formatINR, hasInvalidCartItems } from '../utils/formatters'
 
 interface FarmerGroup {
   farmerId: number
@@ -43,9 +43,7 @@ export function CheckoutPage() {
   const [error, setError] = useState<string | null>(null)
   const [placedOrders, setPlacedOrders] = useState<Order[] | null>(null)
 
-  const hasInvalidItems = cart.items.some(
-    (item) => !item.available || item.availableQuantity <= 0 || item.quantity > item.availableQuantity,
-  )
+  const hasInvalidItems = hasInvalidCartItems(cart.items)
 
   const farmerGroups = useMemo<FarmerGroup[]>(() => {
     const groups = new Map<number, FarmerGroup>()
@@ -174,6 +172,7 @@ export function CheckoutPage() {
                   id="chk-phone"
                   type="tel"
                   required
+                  maxLength={30}
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
                   placeholder="9876543210"
@@ -188,6 +187,7 @@ export function CheckoutPage() {
                   id="chk-addr"
                   rows={3}
                   required
+                  maxLength={500}
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="House/Flat no, Street, City, Pincode"

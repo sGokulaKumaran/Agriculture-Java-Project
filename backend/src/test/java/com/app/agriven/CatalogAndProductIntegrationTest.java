@@ -9,14 +9,20 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -36,11 +42,20 @@ class CatalogAndProductIntegrationTest {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Value("${app.upload.dir:uploads}")
+    private String uploadDir;
+
     @Test
     void publicCatalogSupportsCategoriesSearchAndCategoryFilter() throws Exception {
         mockMvc.perform(get("/api/categories"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(greaterThanOrEqualTo(7)));
+
+        // Full public catalog contains 22+ seeded items across both farms
+        mockMvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(greaterThanOrEqualTo(22)))
+                .andExpect(jsonPath("$.data[*].farmName", hasItems("Kaveri Natural Farms", "Nilgiri Orchard Collective")));
 
         // Search seeded tomatoes without login
         mockMvc.perform(get("/api/products").param("search", "tomato"))
@@ -137,6 +152,99 @@ class CatalogAndProductIntegrationTest {
 
         mockMvc.perform(get("/api/products/" + createdId))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void farmerCanUploadImageFileAndRoleAndFileGuardsWork() throws Exception {
+        String farmerToken = loginAndGetToken("farmer@vayalhub.com", "Farmer@123");
+        String customerToken = loginAndGetToken("customer@vayalhub.com", "Customer@123");
+
+        byte[] minimalPng = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00};
+        MockMultipartFile validFile = new MockMultipartFile(
+                "file",
+                "sample-harvest.png",
+                MediaType.IMAGE_PNG_VALUE,
+                minimalPng
+        );
+
+        MvcResult uploadResult = mockMvc.perform(multipart("/api/farmer/products/image")
+                        .file(validFile)
+                        .header("Authorization", "Bearer " + farmerToken))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.imageUrl", startsWith("/uploads/products/")))
+                .andExpect(jsonPath("$.data.imageUrl", endsWith(".png")))
+                .andReturn();
+
+        String uploadedUrl = objectMapper.readTree(uploadResult.getResponse().getContentAsString())
+                .path("data").path("imageUrl").asText();
+
+        String storedFilename = uploadedUrl.substring("/uploads/products/".length());
+        Path storedPath = Paths.get(uploadDir).toAbsolutePath().normalize().resolve("products").resolve(storedFilename);
+        try {
+            // Uploaded images are publicly readable without authentication
+            mockMvc.perform(get(uploadedUrl))
+                    .andExpect(status().isOk())
+                    .andExpect(content().bytes(minimalPng));
+
+            // Non-image content rejected even if named .png
+            MockMultipartFile invalidFile = new MockMultipartFile(
+                    "file",
+                    "not-an-image.png",
+                    MediaType.IMAGE_PNG_VALUE,
+                    "not-png-bytes".getBytes(StandardCharsets.UTF_8)
+            );
+            mockMvc.perform(multipart("/api/farmer/products/image")
+                            .file(invalidFile)
+                            .header("Authorization", "Bearer " + farmerToken))
+                    .andExpect(status().isBadRequest());
+
+            // Truncated 4-byte PNG header (missing CRLF SUB LF tail) rejected -> 400
+            MockMultipartFile truncatedPng = new MockMultipartFile(
+                    "file",
+                    "truncated.png",
+                    MediaType.IMAGE_PNG_VALUE,
+                    new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 'F', 'A', 'K', 'E'}
+            );
+            mockMvc.perform(multipart("/api/farmer/products/image")
+                            .file(truncatedPng)
+                            .header("Authorization", "Bearer " + farmerToken))
+                    .andExpect(status().isBadRequest());
+
+            // Missing multipart file part returns 400 instead of 500
+            mockMvc.perform(multipart("/api/farmer/products/image")
+                            .header("Authorization", "Bearer " + farmerToken))
+                    .andExpect(status().isBadRequest());
+
+            // Oversized upload (> 5 MB) returns 400 / 413 instead of 500
+            byte[] oversized = new byte[(5 * 1024 * 1024) + 128];
+            oversized[0] = (byte) 0x89;
+            oversized[1] = 0x50;
+            oversized[2] = 0x4E;
+            oversized[3] = 0x47;
+            oversized[4] = 0x0D;
+            oversized[5] = 0x0A;
+            oversized[6] = 0x1A;
+            oversized[7] = 0x0A;
+            MockMultipartFile tooBig = new MockMultipartFile("file", "big.png", MediaType.IMAGE_PNG_VALUE, oversized);
+            mockMvc.perform(multipart("/api/farmer/products/image")
+                            .file(tooBig)
+                            .header("Authorization", "Bearer " + farmerToken))
+                    .andExpect(status().is4xxClientError());
+
+            // Customer role cannot upload product images
+            MockMultipartFile customerAttempt = new MockMultipartFile(
+                    "file",
+                    "sample.png",
+                    MediaType.IMAGE_PNG_VALUE,
+                    minimalPng
+            );
+            mockMvc.perform(multipart("/api/farmer/products/image")
+                            .file(customerAttempt)
+                            .header("Authorization", "Bearer " + customerToken))
+                    .andExpect(status().isForbidden());
+        } finally {
+            Files.deleteIfExists(storedPath);
+        }
     }
 
     private String loginAndGetToken(String email, String password) throws Exception {

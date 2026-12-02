@@ -78,7 +78,7 @@ If your local PostgreSQL server isn't already listed under **Servers** in pgAdmi
 ### 3.3 How Tables Are Created (And How to Inspect Them in pgAdmin 4)
 
 > **Important Beginner Question: "Do I need to run manual `CREATE TABLE` SQL in pgAdmin?"**  
-> **No!** [`application.properties`](../backend/src/main/resources/application.properties#L11) sets `spring.jpa.hibernate.ddl-auto=update`. The very first time you start Spring Boot (in Step 4 below), **Hibernate automatically creates all 7 PostgreSQL tables** (`users`, `categories`, `products`, `carts`, `cart_items`, `orders`, `order_items`) and [`DataInitializer.java`](../backend/src/main/java/com/app/agriven/config/DataInitializer.java) seeds the default admin, 7 crop categories, demo farmer, demo customer, and 8 starter items!
+> **No!** [`application.properties`](../backend/src/main/resources/application.properties#L11) sets `spring.jpa.hibernate.ddl-auto=update`. The very first time you start Spring Boot (in Step 4 below), **Hibernate automatically creates all 7 PostgreSQL tables** (`users`, `categories`, `products`, `carts`, `cart_items`, `orders`, `order_items`) and [`DataInitializer.java`](../backend/src/main/java/com/app/agriven/config/DataInitializer.java) seeds the default admin, 7 crop categories, two demo farmers, demo customer, and 22 starter items!
 
 Once you start the backend in Step 4, verify the created tables & rows in pgAdmin:
 1. Right-click **`vayalhub_db`** → **Query Tool**.
@@ -268,7 +268,8 @@ With **PostgreSQL running (`5432`)**, **Backend running (`8080`)**, and **Fronte
 | Role | Email | Password | Lands On |
 | :--- | :--- | :--- | :--- |
 | **Customer** | `customer@vayalhub.com` | `Customer@123` | `/` (Marketplace, Cart, Checkout, My Orders) |
-| **Farmer** | `farmer@vayalhub.com` | `Farmer@123` | `/farmer` (Farmer Studio & Incoming Orders) |
+| **Farmer (1)** | `farmer@vayalhub.com` | `Farmer@123` | `/farmer` (*Kaveri Natural Farms* — Farmer Studio & Orders) |
+| **Farmer (2)** | `anitha.farm@vayalhub.com` | `Farmer@123` | `/farmer` (*Nilgiri Orchard Collective* — Multi-Farmer Orders Demo) |
 | **Admin** | `admin@vayalhub.com` | `Admin@123` | `/admin` (Analytics, Users, Categories, Products, Orders) |
 
 ---

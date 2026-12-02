@@ -67,6 +67,34 @@ jobs:
                   ET.parse(svg)
               except ET.ParseError as exc:
                   errors.append(f"{svg}: invalid XML ({exc})")
+              svg_text = svg.read_text(encoding="utf-8")
+              if re.search(r'<g[^>]*transform="translate[^>]*class="', svg_text):
+                  errors.append(f"{svg}: <g transform=\"translate\"> shares element with CSS class (use inner wrapper)")
+
+          cat_doc = (root / "docs" / "product-catalog-and-images.md").read_text(encoding="utf-8")
+          if "en.wikipedia.org" in cat_doc:
+              errors.append("docs/product-catalog-and-images.md: use direct file URLs instead of en.wikipedia.org pages")
+
+          dto_ui_pairs = [
+              ("RegisterRequest.java", "frontend/src/pages/RegisterPage.tsx", [("name", "reg-name"), ("password", "reg-password"), ("phone", "reg-phone"), ("address", "reg-address"), ("farmName", "reg-farm")]),
+              ("UpdateProfileRequest.java", "frontend/src/pages/ProfilePage.tsx", [("name", "prof-name"), ("phone", "prof-phone"), ("address", "prof-address"), ("farmName", "prof-farm")]),
+              ("OrderRequest.java", "frontend/src/pages/CheckoutPage.tsx", [("shippingAddress", "chk-addr"), ("contactPhone", "chk-phone")]),
+              ("ProductRequest.java", "frontend/src/components/farmer/ProductFormModal.tsx", [("name", "prod-name"), ("description", "prod-desc"), ("imageUrl", "prod-img")]),
+              ("CategoryRequest.java", "frontend/src/components/admin/AdminCategoriesTab.tsx", [("name", "cat-name"), ("description", "cat-desc")]),
+          ]
+          for dto_name, tsx_path, fields in dto_ui_pairs:
+              dto_text = (root / "backend/src/main/java/com/app/agriven/dto/request" / dto_name).read_text(encoding="utf-8")
+              tsx_text = (root / tsx_path).read_text(encoding="utf-8")
+              for java_field, html_id in fields:
+                  m_dto = re.search(rf'@Size\(([^)]+)\)\s+private\s+String\s+{java_field}\b', dto_text)
+                  m_inp = re.search(rf'id="{html_id}"[\s\S]{{0,350}}?/>', tsx_text)
+                  if not m_dto or not m_inp:
+                      continue
+                  size_args, inp_tag = m_dto.group(1), m_inp.group(0)
+                  for attr, html_attr in [("max", "maxLength"), ("min", "minLength")]:
+                      m_val = re.search(rf'\b{attr}\s*=\s*(\d+)', size_args)
+                      if m_val and f'{html_attr}={{{m_val.group(1)}}}' not in inp_tag:
+                          errors.append(f"{tsx_path}: #{html_id} missing {html_attr}={{{m_val.group(1)}}} matching {dto_name}.{java_field}")
 
           if errors:
               print("\n".join(errors), file=sys.stderr)

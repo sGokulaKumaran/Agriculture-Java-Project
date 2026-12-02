@@ -150,10 +150,7 @@ public class AdminServiceImpl implements AdminService {
     public void deleteProduct(Long productId) {
         Product product = productRepository.findWithDetailsById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
-        if (productRepository.isReferencedInOrders(productId) || productRepository.isReferencedInCarts(productId)) {
-            throw new BadRequestException("Cannot delete product referenced in carts or orders; disable availability instead");
-        }
-        productRepository.delete(product);
+        ProductGuards.deleteIfUnreferenced(productRepository, product);
     }
 
     @Override

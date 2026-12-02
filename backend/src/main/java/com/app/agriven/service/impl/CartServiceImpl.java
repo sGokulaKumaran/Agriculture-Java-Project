@@ -80,8 +80,11 @@ public class CartServiceImpl implements CartService {
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Cart item not found"));
 
-        validateStock(item.getProduct(), request.getQuantity());
-        item.setQuantity(request.getQuantity());
+        int requestedQuantity = request.getQuantity();
+        if (requestedQuantity >= item.getQuantity()) {
+            validateStock(item.getProduct(), requestedQuantity);
+        }
+        item.setQuantity(requestedQuantity);
 
         Cart saved = cartRepository.save(cart);
         return CartResponse.from(saved);

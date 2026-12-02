@@ -16,3 +16,7 @@ backend/.env
 .DS_Store
 Thumbs.db
 *.log
+
+# Runtime uploaded produce images (sample test images live in demo-images/)
+uploads/
+backend/uploads/

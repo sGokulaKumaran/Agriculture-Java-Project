@@ -56,6 +56,8 @@ function ProfileForm({ user }: { user: User }) {
               id="prof-name"
               type="text"
               required
+              minLength={2}
+              maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="vh-input"
@@ -69,6 +71,7 @@ function ProfileForm({ user }: { user: User }) {
             <input
               id="prof-phone"
               type="tel"
+              maxLength={30}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Add contact phone"
@@ -85,6 +88,7 @@ function ProfileForm({ user }: { user: User }) {
             <input
               id="prof-farm"
               type="text"
+              maxLength={160}
               value={farmName}
               onChange={(e) => setFarmName(e.target.value)}
               placeholder="Your farm display name"
@@ -100,6 +104,7 @@ function ProfileForm({ user }: { user: User }) {
           <textarea
             id="prof-address"
             rows={3}
+            maxLength={500}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Enter street, city, and postal code"

@@ -109,6 +109,8 @@ export function RegisterPage() {
                 id="reg-name"
                 type="text"
                 required
+                minLength={2}
+                maxLength={120}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Karthik Sundaram"
@@ -123,6 +125,7 @@ export function RegisterPage() {
               <input
                 id="reg-phone"
                 type="tel"
+                maxLength={30}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="9876543210"
@@ -140,6 +143,7 @@ export function RegisterPage() {
                 id="reg-farm"
                 type="text"
                 required
+                maxLength={160}
                 value={farmName}
                 onChange={(e) => setFarmName(e.target.value)}
                 placeholder="e.g. Kaveri Natural Farms"
@@ -172,6 +176,7 @@ export function RegisterPage() {
               type="password"
               required
               minLength={6}
+              maxLength={100}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 6 characters"
@@ -186,6 +191,7 @@ export function RegisterPage() {
             <textarea
               id="reg-address"
               rows={2}
+              maxLength={500}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street, city, state"

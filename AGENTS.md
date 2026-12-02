@@ -11,3 +11,4 @@
 - **Frontend:** `cd frontend; npm run lint; if ($LASTEXITCODE -eq 0) { npm run build }`
 - **Repo Docs:** Use relative paths (`../backend/...`) in `README.md` and `docs/*.md`; reserve `file:///` links strictly for chat replies.
 - **CLI Hygiene:** Pass `$env:PGPASSWORD` before `psql` and `--max-time` on `curl.exe` so scripts never hang waiting for prompts.
+- **Windows Local Stack:** Omit `-k ''` on `pg_ctl` or run `postgres.exe` directly; check `Get-NetTCPConnection -LocalPort 8080,5173` before starting local dev servers.

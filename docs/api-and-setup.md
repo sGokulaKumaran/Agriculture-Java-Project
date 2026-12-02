@@ -26,7 +26,7 @@ To test protected endpoints in Swagger UI:
 
 ---
 
-## 2. Complete Backend REST Endpoint Matrix (33 Endpoints)
+## 2. Complete Backend REST Endpoint Matrix (34 Endpoints)
 
 ### A. Authentication & Profile (`AuthController`, `UserController`)
 
@@ -50,6 +50,7 @@ To test protected endpoints in Swagger UI:
 | Method | Path | Role | Request Body DTO | Success Status & Data |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/farmer/products` | `FARMER` | — | `200` `List<ProductResponse>` (own listings) |
+| `POST` | `/api/farmer/products/image` | `FARMER` | `multipart/form-data` (`file`: JPG/PNG/WEBP `<= 5 MB`) | `201` `{ "imageUrl": "/uploads/products/<uuid>.<ext>" }` |
 | `POST` | `/api/farmer/products` | `FARMER` | `ProductRequest` (`name`, `categoryId`, `price`, `unit`, `availableQuantity`, `description?`, `imageUrl?`, `available?`) | `201` `ProductResponse` |
 | `PUT` | `/api/farmer/products/{id}` | `FARMER` (owner) | `ProductRequest` | `200` `ProductResponse` |
 | `DELETE` | `/api/farmer/products/{id}` | `FARMER` (owner) | — | `200` `Void` (`400`/`409` if in carts/orders) |
@@ -104,6 +105,7 @@ To test protected endpoints in Swagger UI:
 | `JWT_SECRET` | Backend | Dev default key (>= 256-bit) | HMAC-SHA256 signing secret — **override in production** |
 | `JWT_EXPIRATION_MS` | Backend | `86400000` (24 hours) | JWT token validity duration in milliseconds |
 | `CORS_ALLOWED_ORIGINS` | Backend | `http://localhost:5173` | Allowed browser origin(s) for CORS |
+| `UPLOAD_DIR` | Backend | `uploads` | Filesystem folder where farmer-uploaded product photos are persisted |
 | `VITE_API_BASE_URL` | Frontend | `http://localhost:8080/api` | Target Spring Boot base API URL |
 
 ---
@@ -111,7 +113,7 @@ To test protected endpoints in Swagger UI:
 ## 4. Automated Test & Build Verification Commands
 
 ```powershell
-# Backend integration tests (runs 11 tests across 5 suites on H2 PostgreSQL mode)
+# Backend integration tests (runs 12 tests across 5 suites on H2 PostgreSQL mode)
 cd backend
 .\mvnw.cmd -B test
 

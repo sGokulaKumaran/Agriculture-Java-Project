@@ -6,9 +6,11 @@
 > - **Backend (Spring Boot API):** The central dispatch office that verifies who you are, checks rules, locks crop inventory so two buyers don't purchase the same last bag, and splits multi-farm baskets into separate farm orders.
 > - **Database (PostgreSQL):** Seven connected ledgers keeping users, categories, products, carts, and orders permanently synchronized.
 
+![VayalHub Full-Stack Runtime Overview](assets/system-overview.svg)
+
 ![VayalHub Layered System Architecture](assets/architecture-flow.svg)
 
-> Want to click through each layer and inspect live caller/callee functions? Open [docs/interactive-explorer.html](interactive-explorer.html) in any browser.
+> Want to click through each layer and inspect live caller/callee functions? Open [docs/interactive-explorer.html](interactive-explorer.html) in any browser. · Also see the verified [22-Product Catalog & Image Reference](product-catalog-and-images.md).
 
 ---
 
@@ -87,11 +89,11 @@ erDiagram
 
 | Capability | Guest | `CUSTOMER` | `FARMER` | `ADMIN` | Enforced By |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Browse & search marketplace (`/`, `/products/:id`) | Yes | Yes | Yes | Yes | [`SecurityConfig`](../backend/src/main/java/com/app/agriven/config/SecurityConfig.java) (`GET /api/products/**`, `/api/categories/**`) |
+| Browse & search marketplace (`/`, `/products/:id`) & view uploaded photos | Yes | Yes | Yes | Yes | [`SecurityConfig`](../backend/src/main/java/com/app/agriven/config/SecurityConfig.java) (`GET /api/products/**`, `/api/categories/**`, `/uploads/**`) |
 | Register (`CUSTOMER` / `FARMER` only) & Login | Yes | Yes | Yes | Yes | [`AuthServiceImpl`](../backend/src/main/java/com/app/agriven/service/impl/AuthServiceImpl.java) (blocks `ADMIN` signup) |
 | View & edit own profile (`/profile`, `/api/users/me`) | No | Yes | Yes | Yes | [`ProtectedRoute`](../frontend/src/components/ProtectedRoute.tsx) + [`UserController`](../backend/src/main/java/com/app/agriven/controller/UserController.java) |
 | Cart, Checkout & Cancel own `PLACED` order | No | **Yes** | No | No | `CartController` (`/api/cart/**`) & `@PreAuthorize("hasRole('CUSTOMER')")` |
-| Farmer Studio CRUD & Incoming Order lifecycle | No | No | **Yes** | No | `/api/farmer/**` + strict `farmer.id` ownership checks |
+| Farmer Studio CRUD, local image upload & Incoming Order lifecycle | No | No | **Yes** | No | `/api/farmer/**` (`POST /api/farmer/products/image`) + strict `farmer.id` ownership checks |
 | Admin KPIs, User activation, Category CRUD, All Orders | No | No | No | **Yes** | `/api/admin/**` + `@PreAuthorize("hasRole('ADMIN')")` |
 
 ---

@@ -1,3 +1,5 @@
+import type { CartItem } from '../types'
+
 const inrFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -30,4 +32,12 @@ export function formatDate(iso?: string | null): string {
 
 export function isProductInStock(product: { available: boolean; availableQuantity: number }): boolean {
   return product.available && product.availableQuantity > 0
+}
+
+export function hasInvalidCartItems(
+  items: readonly Pick<CartItem, 'available' | 'availableQuantity' | 'quantity'>[],
+): boolean {
+  return items.some(
+    (item) => !item.available || item.availableQuantity <= 0 || item.quantity > item.availableQuantity,
+  )
 }

@@ -36,6 +36,16 @@ export const catalogApi = {
     return data.data
   },
 
+  async uploadProductImage(file: File): Promise<string> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const { data } = await apiClient.post<ApiResponse<{ imageUrl: string }>>(
+      '/farmer/products/image',
+      formData,
+    )
+    return data.data.imageUrl
+  },
+
   async updateProduct(id: number, payload: ProductPayload): Promise<Product> {
     const { data } = await apiClient.put<ApiResponse<Product>>(`/farmer/products/${id}`, payload)
     return data.data
