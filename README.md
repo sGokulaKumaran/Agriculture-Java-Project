@@ -110,8 +110,8 @@ Every concept requested—architecture, mechanisms, functionalities, folder stru
 
 ```powershell
 # Run Backend Integration Tests (11 tests across 5 suites using H2 PostgreSQL mode)
-cd backend && .\mvnw.cmd -B test
+Push-Location backend; .\mvnw.cmd -B test; Pop-Location
 
 # Run Frontend ESLint, TypeScript check & Vite Production Build
-cd ..\frontend && npm run lint && npm run build
+Push-Location frontend; npm run lint; if ($LASTEXITCODE -eq 0) { npm run build }; Pop-Location
 ```

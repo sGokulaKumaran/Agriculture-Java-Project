@@ -7,7 +7,7 @@
 - **Review Rules:** `CODING_STANDARDS.md`
 
 ## Verify Commands
-- **Backend:** `cd backend && .\mvnw.cmd -B test` (`./mvnw -B test` on Unix)
-- **Frontend:** `cd frontend && npm run lint && npm run build`
+- **Backend:** `cd backend; .\mvnw.cmd -B test` (`./mvnw -B test` on Unix)
+- **Frontend:** `cd frontend; npm run lint; if ($LASTEXITCODE -eq 0) { npm run build }`
 - **Repo Docs:** Use relative paths (`../backend/...`) in `README.md` and `docs/*.md`; reserve `file:///` links strictly for chat replies.
 - **CLI Hygiene:** Pass `$env:PGPASSWORD` before `psql` and `--max-time` on `curl.exe` so scripts never hang waiting for prompts.

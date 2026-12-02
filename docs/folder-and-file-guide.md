@@ -12,9 +12,12 @@
 
 ```text
 Agriculture-Java-Project/
+├── .github/workflows/ci.yml          # GitHub Actions CI: backend tests, frontend lint/build, docs/SVG checks
 ├── .gitignore                        # Excludes target/, node_modules/, dist/, and secret .env files
 ├── .vscode/
 │   └── settings.json                 # Scopes VS Code Java/Maven indexing cleanly to backend/pom.xml
+├── AGENTS.md                         # Project build, verify, and documentation rules for coding agents
+├── CODING_STANDARDS.md               # Cross-stack consistency & review standards
 ├── README.md                         # Project hub with animated hero SVG, demo GIFs & doc links
 ├── TICKETS.md                        # Sequential T-001..T-009 project build ledger & acceptance tracker
 │

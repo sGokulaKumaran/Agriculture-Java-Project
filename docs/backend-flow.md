@@ -66,7 +66,7 @@ POST /api/farmer/products  [Requires ROLE_FARMER]
             ├─ UserRepository.findByEmailIgnoreCase(farmerEmail)
             ├─ CategoryRepository.findById(request.getCategoryId())
             ├─ TextUtils.trimToNull(name, unit, description, imageUrl)
-            ├─ Sets available = availableQuantity > 0 && Boolean.TRUE.equals(request.getAvailable())
+            ├─ Sets available = (request.getAvailable() != null ? request.getAvailable() : qty > 0) && qty > 0
             ├─ ProductRepository.save(product)
             └─ Returns 201 Created ApiResponse<ProductResponse>
 
@@ -146,7 +146,7 @@ GET /api/admin/stats  [Requires ROLE_ADMIN]
   └─ AdminServiceImpl.getDashboardStats()
        ├─ UserRepository.count(), countByRole(FARMER), countByRole(CUSTOMER)
        ├─ ProductRepository.count()
-       ├─ OrderRepository.findAllByOrderByCreatedAtDesc()
+       ├─ OrderRepository.findAll()
        └─ Sums totalAmount where status != CANCELLED + counts orders per OrderStatus enum
 
 DELETE /api/admin/categories/{id}
@@ -165,7 +165,7 @@ PATCH /api/admin/products/{id}/availability
 | `MethodArgumentNotValidException` | `@Valid` fails on Request DTO | **`400`** | `{"success":false,"message":"Validation failed","fieldErrors":{"field":"reason"}}` |
 | `BadRequestException` / `IllegalArgumentException` | Duplicate email, low stock, invalid order transition, ownership fail, referenced delete | **`400`** | `{"success":false,"message":"..."}` *(plus `@Transactional` rollback)* |
 | `CustomAuthException` / `BadCredentialsException` / `DisabledException` | Wrong login password, disabled account (`active=false`), expired/bad JWT | **`401`** | `{"success":false,"message":"..."}` |
-| `AccessDeniedException` | Wrong role hits `@PreAuthorize` | **`403`** | `{"success":false,"message":"Access denied"}` |
+| `AccessDeniedException` | Wrong role hits `@PreAuthorize` | **`403`** | `{"success":false,"message":"You do not have permission to perform this action"}` *(filter-chain denials in `SecurityConfig` return `"Access denied"`)* |
 | `ResourceNotFoundException` | Requested User, Category, Product, or Order ID missing | **`404`** | `{"success":false,"message":"... not found"}` |
 | `DataIntegrityViolationException` | DB unique/FK constraint conflict | **`409`** | `{"success":false,"message":"Operation conflicts with existing records"}` |
 | `Exception` (catch-all) | Unexpected bug | **`500`** | `{"success":false,"message":"Unexpected server error..."}` *(logged via Slf4j)* |

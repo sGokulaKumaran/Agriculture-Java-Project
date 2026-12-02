@@ -12,10 +12,10 @@
       --muted: #57534e;
       --border: #d6d3d1;
       --brand: #166534;
+      --brand-bright: #22c55e;
       --brand-light: #dcfce7;
       --accent: #0284c7;
       --accent-light: #e0f2fe;
-      --warn: #b45309;
       --warn-light: #fef3c7;
     }
     * { box-sizing: border-box; }
@@ -63,7 +63,7 @@
       padding: 14px 18px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .controls .desc { font-size: 14px; color: var(--muted); }
     .step-controls { display: flex; gap: 8px; }
@@ -79,10 +79,44 @@
     }
     .action-btn.primary { background: var(--brand); }
     .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Animated call-path progress bar */
+    .callpath-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #e7e5e4;
+      overflow: hidden;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .callpath-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        -55deg,
+        #166534,
+        #166534 10px,
+        #22c55e 10px,
+        #22c55e 20px
+      );
+      background-size: 28px 28px;
+      animation: flowMove 0.9s linear infinite;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes flowMove {
+      from { background-position: 0 0; }
+      to { background-position: 28px 0; }
+    }
+    @keyframes activePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45), 0 6px 18px rgba(22, 101, 52, 0.16); }
+      50% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0), 0 8px 22px rgba(22, 101, 52, 0.22); }
+    }
+
     .pipeline {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 20px;
     }
     .node {
@@ -91,14 +125,18 @@
       border-radius: 12px;
       padding: 14px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
       position: relative;
     }
     .node:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .node.visited {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
     .node.active {
       border-color: var(--brand);
       background: var(--brand-light);
-      box-shadow: 0 6px 18px rgba(22, 101, 52, 0.16);
+      animation: activePulse 1.8s ease-in-out infinite;
     }
     .node .badge {
       display: inline-block;
@@ -110,6 +148,7 @@
       color: var(--accent);
       margin-bottom: 8px;
     }
+    .node.visited .badge { background: #bbf7d0; color: #166534; }
     .node.active .badge { background: var(--brand); color: #fff; }
     .node h3 { margin: 0 0 4px; font-size: 14px; }
     .node p { margin: 0; font-size: 12px; color: var(--muted); }
@@ -161,7 +200,7 @@
 <body>
   <header>
     <h1>VayalHub Interactive Flow Explorer</h1>
-    <p>Click any workflow below, then click each step card (or press Next Step) to trace exact files, called functions, and JSON/SQL behavior.</p>
+    <p>Click any workflow below, then click each step card (or press Next Step) to animate the call path and inspect exact files, called functions, and JSON/SQL behavior.</p>
   </header>
 
   <main class="container">
@@ -173,6 +212,10 @@
         <button class="action-btn" id="prevBtn">← Previous Step</button>
         <button class="action-btn primary" id="nextBtn">Next Step →</button>
       </div>
+    </div>
+
+    <div class="callpath-bar" aria-hidden="true">
+      <div class="callpath-fill" id="callpathFill"></div>
     </div>
 
     <div class="pipeline" id="pipelineNodes"></div>
@@ -188,17 +231,17 @@
       {
         id: 'checkout',
         label: '1. Customer Checkout (Multi-Farmer Split)',
-        summary: 'Traces clicking "Place Order" from React CheckoutPage down to PESSIMISTIC_WRITE DB row locks and split Order rows.',
+        summary: 'Traces clicking "Review & Pay / Place Order" from React CheckoutPage down to PESSIMISTIC_WRITE DB row locks and split Order rows.',
         steps: [
           {
             layer: 'React Page',
             title: 'CheckoutPage.tsx',
             file: 'frontend/src/pages/CheckoutPage.tsx',
             analogy: 'Like filling out a delivery slip at the farm store counter and choosing Cash or UPI.',
-            calls: 'CheckoutPage.handleSubmit() -> SimulatedPaymentModal (if ONLINE_SIMULATED) -> orderApi.checkout(payload)',
+            calls: 'CheckoutPage.handleCheckoutFormSubmit() -> SimulatedPaymentModal (if ONLINE_SIMULATED) -> submitOrder() -> orderApi.checkout(payload)',
             details: 'Validates shippingAddress & contactPhone, groups cart items visually by farmerId so shoppers see multi-farm splits beforehand, then calls orderApi.checkout(). After success, calls refreshCart() and swaps to OrderConfirmationView.',
             codeTitle: 'UI -> API Call',
-            code: `const created = await orderApi.checkout({\n  paymentMethod: "ONLINE_SIMULATED",\n  shippingAddress: "12 MG Road, Coimbatore",\n  contactPhone: "9876543210"\n});\nawait refreshCart();`
+            code: `const orders = await orderApi.checkout({\n  paymentMethod,\n  shippingAddress: shippingAddress.trim(),\n  contactPhone: contactPhone.trim()\n});\nawait refreshCart();`
           },
           {
             layer: 'Axios Client',
@@ -236,9 +279,9 @@
             file: 'backend/src/main/java/com/app/agriven/service/impl/OrderServiceImpl.java',
             analogy: 'Locking each farmer bin while packing boxes so two shoppers never buy the last kilogram simultaneously.',
             calls: 'cartRepository.findWithItemsByCustomerId -> orderLifecycleHelper.lockAndRefreshProduct -> orderRepository.saveAll',
-            details: '@Transactional locks products in sorted productId order (preventing deadlocks), groups cart items by farmer.id, generates shared checkoutBatchId (BATCH-...) and unique VH-... order numbers, sets PAID for ONLINE_SIMULATED or PENDING for COD, deducts stock, and clears cart.',
+            details: '@Transactional locks products in sorted productId order (preventing deadlocks), groups cart items into LinkedHashMap by farmer.id, generates shared checkoutBatchId (BATCH-...) and unique VH-... order numbers, sets PAID for ONLINE_SIMULATED or PENDING for COD, deducts stock, and clears cart.',
             codeTitle: 'PESSIMISTIC_WRITE + Split Logic',
-            code: `// Locked row read + fresh DB quantity check\nProduct p = orderLifecycleHelper.lockAndRefreshProduct(item.getProduct().getId());\nMap<Long, List<CartItem>> byFarmer = items.stream()\n    .collect(Collectors.groupingBy(ci -> ci.getProduct().getFarmer().getId()));`
+            code: `// Locked row read + fresh DB quantity check\nProduct product = orderLifecycleHelper.lockAndRefreshProduct(cartItem.getProduct().getId());\nfreshProducts.put(product.getId(), product);\nitemsByFarmer\n    .computeIfAbsent(product.getFarmer().getId(), k -> new ArrayList<>())\n    .add(cartItem);`
           },
           {
             layer: 'PostgreSQL',
@@ -282,10 +325,10 @@
             title: 'ProductController -> ProductServiceImpl',
             file: 'backend/src/main/java/com/app/agriven/service/impl/ProductServiceImpl.java',
             analogy: 'Assigning the product strictly to the logged-in farmer account so no farmer can spoof another farm.',
-            calls: 'ProductController.createProduct -> ProductServiceImpl.createProduct -> TextUtils.trimToNull -> productRepository.save',
-            details: 'Resolves farmer from Authentication.getName(), loads Category by categoryId, trims strings, auto-sets available=false if quantity == 0, saves Product entity, and maps ProductResponse.from(saved).',
-            codeTitle: 'Ownership Binding',
-            code: `User farmer = findUserByEmail(farmerEmail);\nboolean isAvailable = qty > 0 && Boolean.TRUE.equals(req.getAvailable());\nProduct saved = productRepository.save(product);`
+            calls: 'ProductController.createProduct -> ProductServiceImpl.createProduct -> applyRequest -> productRepository.save',
+            details: 'Resolves farmer from Authentication.getName(), loads Category by categoryId, trims strings, defaults available to availableQuantity > 0 when omitted (and forces false when quantity == 0), saves Product entity, and maps ProductResponse.from(saved).',
+            codeTitle: 'Ownership & Availability Rules',
+            code: `boolean isAvailable = request.getAvailable() != null\n    ? request.getAvailable()\n    : request.getAvailableQuantity() > 0;\nproduct.setAvailable(isAvailable && request.getAvailableQuantity() > 0);`
           },
           {
             layer: 'State & Toast UI',
@@ -380,59 +423,79 @@
 
     const tabsEl = document.getElementById('flowTabs');
     const summaryEl = document.getElementById('flowSummary');
+    const fillEl = document.getElementById('callpathFill');
     const nodesEl = document.getElementById('pipelineNodes');
     const detailEl = document.getElementById('detailPanel');
     const payloadEl = document.getElementById('payloadPanel');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
 
-    function escapeHtml(value) {
-      return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
     }
+
+    function metaBlock(label, value) {
+      const row = el('div', 'meta-row');
+      row.appendChild(el('strong', '', label));
+      row.appendChild(el('code', '', value));
+      return row;
+    }
+
+    const tabButtons = FLOWS.map((flow, idx) => {
+      const btn = el('button', 'tab-btn', flow.label);
+      btn.onclick = () => { activeFlowIdx = idx; activeStepIdx = 0; render(); };
+      tabsEl.appendChild(btn);
+      return btn;
+    });
 
     function render() {
       const flow = FLOWS[activeFlowIdx];
       const step = flow.steps[activeStepIdx];
 
-      tabsEl.innerHTML = '';
-      FLOWS.forEach((f, idx) => {
-        const b = document.createElement('button');
-        b.className = 'tab-btn' + (idx === activeFlowIdx ? ' active' : '');
-        b.textContent = f.label;
-        b.onclick = () => { activeFlowIdx = idx; activeStepIdx = 0; render(); };
-        tabsEl.appendChild(b);
+      tabButtons.forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === activeFlowIdx);
       });
 
       summaryEl.textContent = flow.summary;
       prevBtn.disabled = activeStepIdx === 0;
       nextBtn.disabled = activeStepIdx === flow.steps.length - 1;
+      fillEl.style.width = `${((activeStepIdx + 1) / flow.steps.length) * 100}%`;
 
-      nodesEl.innerHTML = '';
-      flow.steps.forEach((s, idx) => {
-        const card = document.createElement('div');
-        card.className = 'node' + (idx === activeStepIdx ? ' active' : '');
-        card.innerHTML = `<span class="badge">Step ${idx + 1} · ${escapeHtml(s.layer)}</span><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.file.split('/').pop())}</p>`;
+      const stepCards = flow.steps.map((s, idx) => {
+        const stateClass = idx === activeStepIdx ? ' active' : idx < activeStepIdx ? ' visited' : '';
+        const card = el('div', 'node' + stateClass);
+        card.appendChild(el('span', 'badge', `Step ${idx + 1} · ${s.layer}`));
+        card.appendChild(el('h3', '', s.title));
+        card.appendChild(el('p', '', s.file.split('/').pop()));
         card.onclick = () => { activeStepIdx = idx; render(); };
-        nodesEl.appendChild(card);
+        return card;
       });
+      nodesEl.replaceChildren(...stepCards);
 
-      detailEl.innerHTML = `
-        <h2>Step ${activeStepIdx + 1}: ${escapeHtml(step.title)}</h2>
-        <div class="analogy"><strong>Plain-English Analogy:</strong> ${escapeHtml(step.analogy)}</div>
-        <div class="meta-row"><strong>Source File</strong><code>${escapeHtml(step.file)}</code></div>
-        <div class="meta-row"><strong>Function Call Chain</strong><code>${escapeHtml(step.calls)}</code></div>
-        <p style="margin-top:12px;font-size:14px;">${escapeHtml(step.details)}</p>
-      `;
+      const analogyBox = el('div', 'analogy');
+      analogyBox.appendChild(el('strong', '', 'Plain-English Analogy: '));
+      analogyBox.appendChild(document.createTextNode(step.analogy));
+      const detailText = el('p', '', step.details);
+      detailText.style.marginTop = '12px';
+      detailText.style.fontSize = '14px';
+      detailEl.replaceChildren(
+        el('h2', '', `Step ${activeStepIdx + 1}: ${step.title}`),
+        analogyBox,
+        metaBlock('Source File', step.file),
+        metaBlock('Function Call Chain', step.calls),
+        detailText,
+      );
 
-      payloadEl.innerHTML = `
-        <h2>${escapeHtml(step.codeTitle)}</h2>
-        <p style="margin:0;font-size:13px;color:var(--muted);">What executes or travels across this layer:</p>
-        <pre><code>${escapeHtml(step.code)}</code></pre>
-      `;
+      const pre = el('pre');
+      pre.appendChild(el('code', '', step.code));
+      const hint = el('p', '', 'What executes or travels across this layer:');
+      hint.style.margin = '0';
+      hint.style.fontSize = '13px';
+      hint.style.color = 'var(--muted)';
+      payloadEl.replaceChildren(el('h2', '', step.codeTitle), hint, pre);
     }
 
     prevBtn.onclick = () => { if (activeStepIdx > 0) { activeStepIdx--; render(); } };

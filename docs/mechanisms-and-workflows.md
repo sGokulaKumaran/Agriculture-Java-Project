@@ -46,7 +46,7 @@ A shopper might add **Tomatoes from Farm A** and **Honey from Farm B** in a sing
 
 **How VayalHub Splits Automatically:**
 - **Visual preview before paying:** [`CheckoutPage.tsx`](../frontend/src/pages/CheckoutPage.tsx) groups items by `farmerId` and alerts shoppers if multiple farm orders will be created.
-- **Transactional split on checkout:** `OrderServiceImpl.checkout()` groups validated cart items with `Collectors.groupingBy(item -> item.getProduct().getFarmer().getId(), LinkedHashMap::new, Collectors.toList())`.
+- **Transactional split on checkout:** `OrderServiceImpl.checkout()` groups validated cart items in insertion order using `new LinkedHashMap<Long, List<CartItem>>()` and `itemsByFarmer.computeIfAbsent(product.getFarmer().getId(), k -> new ArrayList<>()).add(cartItem)`.
 - All created `Order` records share one **`checkoutBatchId`** (`BATCH-...`), while each farmer receives an independent **`orderNumber`** (`VH-...`) containing only their produce and revenue total.
 - Line details inside `order_items` store price/name/unit snapshots so future farmer edits never rewrite historical receipts.
 

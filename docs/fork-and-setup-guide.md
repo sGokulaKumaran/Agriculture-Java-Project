@@ -19,7 +19,7 @@ Install these tools in order before opening the code:
 | **Java JDK 21+** (JDK 21 LTS or 25) | [adoptium.net (Temurin 21 LTS)](https://adoptium.net/) or [oracle.com/java/technologies/downloads](https://www.oracle.com/java/technologies/downloads/) | Compiles & runs Spring Boot (`backend/` targets Java 21 bytecode via included `./mvnw`) | `java -version` |
 | **Node.js (LTS) + npm** | [nodejs.org/en/download](https://nodejs.org/en/download/) | **Required for React:** `npm` installs `react`, `react-router-dom`, `axios`, `lucide-react`, `vite`, and `tailwindcss` defined in `frontend/package.json` | `node -v` and `npm -v` |
 | **Visual Studio Code** | [code.visualstudio.com](https://code.visualstudio.com/) | Lightweight IDE for browsing the full repository and developing the React + TypeScript UI (`frontend/`) | `code --version` |
-| **IntelliJ IDEA** (Free Community or Unified) | [jetbrains.com/idea/download](https://www.jetbrains.com/idea/download/) | Best Java/Spring Boot IDE for opening `backend/pom.xml`, configuring environment variables, and running `AgrivenApplication` | Open from Start Menu |
+| **IntelliJ IDEA** (Free Community or Ultimate) | [jetbrains.com/idea/download](https://www.jetbrains.com/idea/download/) | Best Java/Spring Boot IDE for opening `backend/pom.xml`, configuring environment variables, and running `AgrivenApplication` | Open from Start Menu |
 | **PostgreSQL + pgAdmin 4** | [postgresql.org/download](https://www.postgresql.org/download/) · [pgadmin.org/download](https://www.pgadmin.org/download/) | Installs PostgreSQL 18 database engine (`5432`) and pgAdmin 4 GUI (Windows PostgreSQL installer bundles pgAdmin 4 automatically!) | `psql --version` |
 
 > **Why Node.js & `npm` Are Mandatory:**  
@@ -96,15 +96,87 @@ Once you start the backend in Step 4, verify the created tables & rows in pgAdmi
 ![pgAdmin 4 Query Tool Window](assets/setup/pgadmin-query-tool.png)
 
 <details>
-<summary><strong>Click to inspect the exact 7 tables Hibernate creates inside PostgreSQL (`vayalhub_db`)</strong></summary>
+<summary><strong>Click to inspect the reference PostgreSQL DDL schema for all 7 Hibernate-managed tables (`vayalhub_db`)</strong></summary>
 
-1. **`users`** — Accounts (`id`, `name`, `email` UNIQUE, `password` BCrypt hash, `role`, `phone`, `address`, `farm_name`, `active`, `created_at`)
-2. **`categories`** — Crop categories (`id`, `name` UNIQUE, `description`, `created_at`)
-3. **`products`** — Farm listings (`id`, `farmer_id` FK → `users`, `category_id` FK → `categories`, `name`, `price`, `unit`, `available_quantity`, `description`, `image_url`, `available`, `created_at`, `updated_at`)
-4. **`carts`** — One persistent basket per customer (`id`, `customer_id` UNIQUE FK → `users`, `updated_at`)
-5. **`cart_items`** — Basket rows (`id`, `cart_id` FK → `carts`, `product_id` FK → `products`, `quantity`, UNIQUE `(cart_id, product_id)`)
-6. **`orders`** — Per-farmer split orders (`id`, `order_number` UNIQUE, `checkout_batch_id`, `customer_id` FK → `users`, `farmer_id` FK → `users`, `total_amount`, `status`, `payment_method`, `payment_status`, `shipping_address`, `contact_phone`, `created_at`, `updated_at`)
-7. **`order_items`** — Historical price/name snapshots per order (`id`, `order_id` FK → `orders`, `product_id` FK → `products`, `product_name`, `unit`, `quantity`, `unit_price`, `line_total`)
+*(You do **not** need to run this manually—Spring Boot `ddl-auto=update` creates these tables automatically when starting against empty `vayalhub_db`. This DDL is provided as an exact PostgreSQL reference matching `entity/*.java`.)*
+
+```sql
+CREATE TABLE users (
+    id         BIGSERIAL PRIMARY KEY,
+    name       VARCHAR(120) NOT NULL,
+    email      VARCHAR(180) NOT NULL UNIQUE,
+    password   VARCHAR(255) NOT NULL,
+    role       VARCHAR(30)  NOT NULL,
+    phone      VARCHAR(30),
+    address    VARCHAR(500),
+    farm_name  VARCHAR(160),
+    active     BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP    NOT NULL
+);
+
+CREATE TABLE categories (
+    id          BIGSERIAL PRIMARY KEY,
+    name        VARCHAR(80) NOT NULL UNIQUE,
+    description VARCHAR(255),
+    created_at  TIMESTAMP   NOT NULL
+);
+
+CREATE TABLE products (
+    id                 BIGSERIAL PRIMARY KEY,
+    farmer_id          BIGINT        NOT NULL REFERENCES users (id),
+    category_id        BIGINT        NOT NULL REFERENCES categories (id),
+    name               VARCHAR(150)  NOT NULL,
+    price              NUMERIC(10,2) NOT NULL,
+    unit               VARCHAR(30)   NOT NULL,
+    available_quantity INTEGER       NOT NULL,
+    description        VARCHAR(1200),
+    image_url          VARCHAR(1000),
+    available          BOOLEAN       NOT NULL DEFAULT TRUE,
+    created_at         TIMESTAMP     NOT NULL,
+    updated_at         TIMESTAMP     NOT NULL
+);
+
+CREATE TABLE carts (
+    id          BIGSERIAL PRIMARY KEY,
+    customer_id BIGINT    NOT NULL UNIQUE REFERENCES users (id),
+    updated_at  TIMESTAMP NOT NULL
+);
+
+CREATE TABLE cart_items (
+    id         BIGSERIAL PRIMARY KEY,
+    cart_id    BIGINT  NOT NULL REFERENCES carts (id),
+    product_id BIGINT  NOT NULL REFERENCES products (id),
+    quantity   INTEGER NOT NULL,
+    CONSTRAINT uk_cart_item_product UNIQUE (cart_id, product_id)
+);
+
+CREATE TABLE orders (
+    id                BIGSERIAL PRIMARY KEY,
+    order_number      VARCHAR(40)   NOT NULL UNIQUE,
+    checkout_batch_id VARCHAR(40)   NOT NULL,
+    customer_id       BIGINT        NOT NULL REFERENCES users (id),
+    farmer_id         BIGINT        NOT NULL REFERENCES users (id),
+    total_amount      NUMERIC(12,2) NOT NULL,
+    status            VARCHAR(30)   NOT NULL,
+    payment_method    VARCHAR(30)   NOT NULL,
+    payment_status    VARCHAR(30)   NOT NULL,
+    shipping_address  VARCHAR(500)  NOT NULL,
+    contact_phone     VARCHAR(30)   NOT NULL,
+    created_at        TIMESTAMP     NOT NULL,
+    updated_at        TIMESTAMP     NOT NULL
+);
+
+CREATE TABLE order_items (
+    id           BIGSERIAL PRIMARY KEY,
+    order_id     BIGINT        NOT NULL REFERENCES orders (id),
+    product_id   BIGINT        NOT NULL REFERENCES products (id),
+    product_name VARCHAR(150)  NOT NULL,
+    unit         VARCHAR(30)   NOT NULL,
+    quantity     INTEGER       NOT NULL,
+    unit_price   NUMERIC(10,2) NOT NULL,
+    line_total   NUMERIC(12,2) NOT NULL
+);
+```
 
 </details>
 
@@ -165,7 +237,7 @@ $env:DB_PASSWORD="YOUR_PG_PASSWORD"
 ## Step 5: Install Frontend Libraries & Run in VS Code
 
 1. Open the **root** `Agriculture-Java-Project/` folder in **VS Code** (`code .`).
-2. Open the integrated terminal (`Ctrl + \``) and install React/Vite packages:
+2. Open the integrated terminal (<kbd>Ctrl</kbd> + <kbd>`</kbd>) and install React/Vite packages:
    ```bash
    cd frontend
    npm install
