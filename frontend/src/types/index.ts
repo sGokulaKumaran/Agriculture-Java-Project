@@ -72,6 +72,8 @@ export interface Product {
   unit: string
   availableQuantity: number
   description?: string | null
+  originLocation?: string | null
+  harvestDetails?: string | null
   imageUrl?: string | null
   available: boolean
   createdAt: string
@@ -85,6 +87,8 @@ export interface ProductPayload {
   unit: string
   availableQuantity: number
   description?: string
+  originLocation?: string
+  harvestDetails?: string
   imageUrl?: string
   available?: boolean
 }

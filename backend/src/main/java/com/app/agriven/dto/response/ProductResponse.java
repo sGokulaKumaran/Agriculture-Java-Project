@@ -25,6 +25,8 @@ public class ProductResponse {
     private String unit;
     private Integer availableQuantity;
     private String description;
+    private String originLocation;
+    private String harvestDetails;
     private String imageUrl;
     private boolean available;
     private LocalDateTime createdAt;
@@ -43,6 +45,8 @@ public class ProductResponse {
                 .unit(product.getUnit())
                 .availableQuantity(product.getAvailableQuantity())
                 .description(product.getDescription())
+                .originLocation(product.getOriginLocation())
+                .harvestDetails(product.getHarvestDetails())
                 .imageUrl(product.getImageUrl())
                 .available(product.isAvailable())
                 .createdAt(product.getCreatedAt())

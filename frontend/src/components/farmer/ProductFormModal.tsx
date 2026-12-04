@@ -45,6 +45,8 @@ function ProductFormBody({
   const [unit, setUnit] = useState(product?.unit || 'kg')
   const [availableQuantity, setAvailableQuantity] = useState(product ? String(product.availableQuantity) : '')
   const [description, setDescription] = useState(product?.description || '')
+  const [originLocation, setOriginLocation] = useState(product?.originLocation || '')
+  const [harvestDetails, setHarvestDetails] = useState(product?.harvestDetails || '')
   const [imageUrl, setImageUrl] = useState(product?.imageUrl || '')
   const [available, setAvailable] = useState(product ? product.available : true)
   const [submitting, setSubmitting] = useState(false)
@@ -119,6 +121,8 @@ function ProductFormBody({
         unit,
         availableQuantity: parsedQty,
         description: description.trim() || undefined,
+        originLocation: originLocation.trim() || undefined,
+        harvestDetails: harvestDetails.trim() || undefined,
         imageUrl: trimmedImageUrl || undefined,
         available: parsedQty > 0 ? available : false,
       }
@@ -264,6 +268,36 @@ function ProductFormBody({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Harvest freshness, variety, and growing notes"
+              className="vh-input"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="prod-origin" className="mb-1 block text-sm font-medium text-stone-700">
+              Origin Location
+            </label>
+            <input
+              id="prod-origin"
+              type="text"
+              maxLength={150}
+              value={originLocation}
+              onChange={(e) => setOriginLocation(e.target.value)}
+              placeholder="e.g. Pollachi, Coimbatore, Tamil Nadu (defaults to farm address)"
+              className="vh-input"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="prod-harvest" className="mb-1 block text-sm font-medium text-stone-700">
+              Harvest Details
+            </label>
+            <textarea
+              id="prod-harvest"
+              rows={2}
+              maxLength={500}
+              value={harvestDetails}
+              onChange={(e) => setHarvestDetails(e.target.value)}
+              placeholder="e.g. Hand-picked daily at dawn; cured/packed fresh"
               className="vh-input"
             />
           </div>

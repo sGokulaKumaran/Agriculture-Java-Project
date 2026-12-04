@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Loader2, Minus, Plus, ShoppingCart, Sprout, Tractor } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Loader2, MapPin, Minus, Plus, ShoppingCart, Sprout, Tractor } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { catalogApi, extractErrorMessage } from '../api'
@@ -118,6 +118,12 @@ function ProductDetailsContent({ id }: { id?: string }) {
                 <p className="text-xs font-medium text-stone-500">Grown &amp; Sold By</p>
                 <p className="text-sm font-semibold text-stone-900">{product.farmName || product.farmerName}</p>
                 {product.farmName && <p className="text-xs text-stone-600">Farmer: {product.farmerName}</p>}
+                {product.originLocation && (
+                  <p className="mt-1 flex items-center gap-1 text-xs font-medium text-brand-800">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span>Origin: {product.originLocation}</span>
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -128,6 +134,13 @@ function ProductDetailsContent({ id }: { id?: string }) {
               {product.description || 'Freshly harvested agricultural produce direct from the farmer.'}
             </p>
           </div>
+
+          {product.harvestDetails && (
+            <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
+              <h2 className="text-sm font-semibold text-brand-950">Harvest &amp; Handling Details</h2>
+              <p className="mt-1 text-sm leading-relaxed text-brand-900">{product.harvestDetails}</p>
+            </div>
+          )}
 
           <div className="mt-auto pt-6">
             {!inStock ? (

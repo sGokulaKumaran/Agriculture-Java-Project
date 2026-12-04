@@ -87,6 +87,12 @@ public class ProductServiceImpl implements ProductService {
         product.setUnit(request.getUnit().trim());
         product.setAvailableQuantity(request.getAvailableQuantity());
         product.setDescription(TextUtils.trimToNull(request.getDescription()));
+        String originLocation = TextUtils.trimToNull(request.getOriginLocation());
+        if (originLocation == null && product.getFarmer() != null) {
+            originLocation = TextUtils.trimToNull(product.getFarmer().getAddress());
+        }
+        product.setOriginLocation(originLocation);
+        product.setHarvestDetails(TextUtils.trimToNull(request.getHarvestDetails()));
         product.setImageUrl(TextUtils.trimToNull(request.getImageUrl()));
         product.setAvailable(isAvailable && request.getAvailableQuantity() > 0);
     }

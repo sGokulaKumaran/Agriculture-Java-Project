@@ -7,9 +7,15 @@ import { useToast } from '../context/useToast'
 import { resolvePostLoginPath } from '../utils/rolePaths'
 
 const DEMO_ACCOUNTS = [
-  { label: 'Demo Customer', email: 'customer@vayalhub.com', password: 'Customer@123', badge: 'Buyer' },
-  { label: 'Demo Farmer', email: 'farmer@vayalhub.com', password: 'Farmer@123', badge: 'Seller' },
-  { label: 'Demo Admin', email: 'admin@vayalhub.com', password: 'Admin@123', badge: 'Oversight' },
+  { label: 'Divya Krishnan (Default Buyer)', email: 'customer@vayalhub.com', password: 'Customer@123', badge: 'Buyer · Chennai' },
+  { label: 'Arun Prakash', email: 'arun.buyer@vayalhub.com', password: 'Customer@123', badge: 'Buyer · Coimbatore' },
+  { label: 'Meena Subramanian', email: 'meena.buyer@vayalhub.com', password: 'Customer@123', badge: 'Buyer · Madurai' },
+  { label: 'Kaveri Natural Farms (Default Farmer)', email: 'farmer@vayalhub.com', password: 'Farmer@123', badge: 'Farmer · Pollachi' },
+  { label: 'Nilgiri Orchard Collective', email: 'anitha.farm@vayalhub.com', password: 'Farmer@123', badge: 'Farmer · Coonoor' },
+  { label: 'Cauvery Delta Heritage Farms', email: 'karthik.farm@vayalhub.com', password: 'Farmer@123', badge: 'Farmer · Thanjavur' },
+  { label: 'Erode Spice & Turmeric Guild', email: 'lakshmi.farm@vayalhub.com', password: 'Farmer@123', badge: 'Farmer · Erode' },
+  { label: 'Western Ghats Spice & Honey Estates', email: 'rajan.farm@vayalhub.com', password: 'Farmer@123', badge: 'Farmer · Theni' },
+  { label: 'VayalHub Admin', email: 'admin@vayalhub.com', password: 'Admin@123', badge: 'Admin · Oversight' },
 ] as const
 
 export function LoginPage() {
@@ -59,7 +65,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-12">
+    <div className="mx-auto flex max-w-xl flex-col justify-center px-4 py-12">
       <div className="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-800">
@@ -124,20 +130,20 @@ export function LoginPage() {
           <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
             One-Click Demo Accounts
           </p>
-          <div className="grid gap-2">
+          <div className="grid gap-2 sm:grid-cols-2">
             {DEMO_ACCOUNTS.map((demo) => (
               <button
                 key={demo.email}
                 type="button"
                 disabled={submitting}
                 onClick={() => handleDemoLogin(demo.email, demo.password)}
-                className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-left text-xs transition hover:border-brand-600 hover:bg-brand-50 disabled:opacity-60"
+                className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-left text-xs transition hover:border-brand-600 hover:bg-brand-50 disabled:opacity-60"
               >
-                <div>
-                  <span className="font-semibold text-stone-900">{demo.label}</span>
-                  <span className="block text-stone-500">{demo.email}</span>
+                <div className="min-w-0">
+                  <span className="block truncate font-semibold text-stone-900">{demo.label}</span>
+                  <span className="block truncate text-stone-500">{demo.email}</span>
                 </div>
-                <span className="rounded-full bg-white px-2.5 py-0.5 font-medium text-brand-800 shadow-xs">
+                <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-brand-800 shadow-xs">
                   {demo.badge}
                 </span>
               </button>

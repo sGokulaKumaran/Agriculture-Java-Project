@@ -43,6 +43,12 @@ public class Product {
     @Column(length = 1200)
     private String description;
 
+    @Column(name = "origin_location", length = 150)
+    private String originLocation;
+
+    @Column(name = "harvest_details", length = 500)
+    private String harvestDetails;
+
     @Column(name = "image_url", length = 1000)
     private String imageUrl;
 

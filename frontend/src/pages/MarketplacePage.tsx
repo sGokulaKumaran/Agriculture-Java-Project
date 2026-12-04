@@ -1,4 +1,4 @@
-import { Filter, Loader2, MapPin, Plus, Search, ShoppingBag, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Filter, Loader2, MapPin, Plus, Search, ShoppingBag, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { catalogApi, extractErrorMessage } from '../api'
@@ -6,6 +6,8 @@ import { ProductImage } from '../components/ProductImage'
 import { useCustomerCartAction } from '../hooks/useCustomerCartAction'
 import type { Category, Product } from '../types'
 import { formatINR, isProductInStock } from '../utils/formatters'
+
+const PAGE_SIZE = 24
 
 export function MarketplacePage() {
   const { getInCartQuantity, getRemainingAddable, addProductToCart } = useCustomerCartAction()
@@ -16,12 +18,23 @@ export function MarketplacePage() {
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
   const [inStockOnly, setInStockOnly] = useState(false)
+  const [pageState, setPageState] = useState<{ key: string; page: number }>({ key: '', page: 1 })
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [addingId, setAddingId] = useState<number | null>(null)
 
   const filterKey = `${debouncedSearch}|${selectedCategoryId ?? ''}|${inStockOnly}`
   const loading = loadedKey !== filterKey
+  const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE))
+  const requestedPage = pageState.key === filterKey ? pageState.page : 1
+  const currentPage = Math.min(Math.max(1, requestedPage), totalPages)
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const visibleProducts = products.slice(pageStart, pageStart + PAGE_SIZE)
+
+  const goToPage = (page: number) => {
+    setPageState({ key: filterKey, page })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search), 250)
@@ -183,8 +196,21 @@ export function MarketplacePage() {
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => {
+        <>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-stone-600">
+            <span>
+              Showing {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, products.length)} of {products.length} fresh
+              harvests
+            </span>
+            {totalPages > 1 && (
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+            )}
+          </div>
+
+          <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {visibleProducts.map((product) => {
             const inStock = isProductInStock(product)
             const inCartQty = getInCartQuantity(product.id)
             const remaining = getRemainingAddable(product)
@@ -222,7 +248,9 @@ export function MarketplacePage() {
                   </Link>
                   <p className="mt-1 flex items-center gap-1 text-xs text-stone-500">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-700" />
-                    <span className="truncate">{product.farmName || product.farmerName}</span>
+                    <span className="truncate">
+                      {product.originLocation || product.farmName || product.farmerName}
+                    </span>
                   </p>
                   {product.description && (
                     <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-stone-600">{product.description}</p>
@@ -252,7 +280,48 @@ export function MarketplacePage() {
               </article>
             )
           })}
-        </div>
+          </div>
+
+          {totalPages > 1 && (
+            <nav
+              aria-label="Catalog pagination"
+              className="mt-8 flex flex-wrap items-center justify-center gap-2"
+            >
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => goToPage(currentPage - 1)}
+                className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Prev
+              </button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => goToPage(pageNum)}
+                  className={`h-9 min-w-9 rounded-xl px-3 text-xs font-semibold transition ${
+                    pageNum === currentPage
+                      ? 'bg-brand-800 text-white shadow-xs'
+                      : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => goToPage(currentPage + 1)}
+                className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </nav>
+          )}
+        </>
       )}
     </div>
   )

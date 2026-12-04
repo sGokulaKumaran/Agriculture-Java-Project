@@ -51,11 +51,23 @@ class CatalogAndProductIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(greaterThanOrEqualTo(7)));
 
-        // Full public catalog contains 22+ seeded items across both farms
+        // Full public catalog contains 100+ seeded items across all 5 demo farms with origin & harvest details
         mockMvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(greaterThanOrEqualTo(22)))
-                .andExpect(jsonPath("$.data[*].farmName", hasItems("Kaveri Natural Farms", "Nilgiri Orchard Collective")));
+                .andExpect(jsonPath("$.data.length()").value(greaterThanOrEqualTo(100)))
+                .andExpect(jsonPath("$.data[*].farmName", hasItems(
+                        "Kaveri Natural Farms",
+                        "Nilgiri Orchard Collective",
+                        "Cauvery Delta Heritage Farms",
+                        "Erode Spice & Turmeric Guild",
+                        "Western Ghats Spice & Honey Estates"
+                )))
+                .andExpect(jsonPath("$.data[?(@.name == 'Organic Country Tomatoes')].originLocation",
+                        hasItem("Pollachi, Coimbatore, Tamil Nadu")))
+                .andExpect(jsonPath("$.data[?(@.name == 'Organic Country Tomatoes')].harvestDetails",
+                        hasItem(not(emptyOrNullString()))))
+                .andExpect(jsonPath("$.data[?(@.name == 'Fresh Mint Leaves')].harvestDetails",
+                        hasItem(not(emptyOrNullString()))));
 
         // Search seeded tomatoes without login
         mockMvc.perform(get("/api/products").param("search", "tomato"))

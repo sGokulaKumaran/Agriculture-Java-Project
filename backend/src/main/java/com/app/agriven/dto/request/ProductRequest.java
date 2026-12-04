@@ -30,6 +30,12 @@ public class ProductRequest {
     @Size(max = 1200, message = "Description must be at most 1200 characters")
     private String description;
 
+    @Size(max = 150, message = "Origin location must be at most 150 characters")
+    private String originLocation;
+
+    @Size(max = 500, message = "Harvest details must be at most 500 characters")
+    private String harvestDetails;
+
     @Size(max = 1000, message = "Image URL must be at most 1000 characters")
     private String imageUrl;
 
